@@ -55,6 +55,9 @@ Rules:
 2. Names are unique across groups, because the installer puts every skill in one flat directory.
 3. A script that reaches another skill by relative path (`rex-agent` finds `../../delegate`)
    only works when both skills share a group, matching the flat installed layout.
+4. Every group is a plugin of the same name in `.claude-plugin/marketplace.json`, and that plugin
+   lists each skill in the group as `./skills/<group>/<name>`. The `npx skills add` picker groups
+   skills by these plugins; a skill missing from them shows up ungrouped under "Other".
 
 ## Size Budgets
 
@@ -170,4 +173,5 @@ Required on every skill. Exact bullet labels, because the test greps them:
 4. Every reference file is linked from the Reference Map with a load-when condition.
 5. No reference file exceeds 200 lines.
 6. `README.md` still describes the skill correctly, and the Workflow Map in `skills/sphere/sphere/SKILL.md` lists it.
-7. The name follows the pattern in Skill Names.
+7. `.claude-plugin/marketplace.json` lists the skill in the plugin named after its group.
+8. The name follows the pattern in Skill Names.

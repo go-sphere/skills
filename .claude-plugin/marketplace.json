@@ -1,0 +1,61 @@
+{
+  "name": "go-sphere-skills",
+  "owner": {
+    "name": "go-sphere"
+  },
+  "metadata": {
+    "description": "Agent skills for the go-sphere ecosystem: requirements and specs, go-sphere scaffold delivery, Go engineering, and agent orchestration."
+  },
+  "plugins": [
+    {
+      "name": "sphere",
+      "source": "./",
+      "strict": false,
+      "description": "go-sphere scaffold delivery: the sphere router plus API, Ent schema, feature, admin CRUD, layout sync, and Make skills.",
+      "skills": [
+        "./skills/sphere/sphere",
+        "./skills/sphere/sphere-api",
+        "./skills/sphere/sphere-ent",
+        "./skills/sphere/sphere-feature",
+        "./skills/sphere/sphere-crud",
+        "./skills/sphere/sphere-sync",
+        "./skills/sphere/sphere-make"
+      ]
+    },
+    {
+      "name": "go",
+      "source": "./",
+      "strict": false,
+      "description": "Go engineering for any Go repository: tests, doc comments, simplification, and migration to Go.",
+      "skills": [
+        "./skills/go/go-test",
+        "./skills/go/go-doc",
+        "./skills/go/go-simplify",
+        "./skills/go/go-migrate"
+      ]
+    },
+    {
+      "name": "planning",
+      "source": "./",
+      "strict": false,
+      "description": "Requirements and review: interviews, PRDs, specs, improvement plans, and the review-fix-verify loop.",
+      "skills": [
+        "./skills/planning/interview-me",
+        "./skills/planning/prd",
+        "./skills/planning/spec",
+        "./skills/planning/improve",
+        "./skills/planning/review-loop"
+      ]
+    },
+    {
+      "name": "agent",
+      "source": "./",
+      "strict": false,
+      "description": "Agent orchestration: delegate one headless task, or coordinate live agents in Rex panes.",
+      "skills": [
+        "./skills/agent/delegate",
+        "./skills/agent/rex-desktop"
+      ]
+    }
+  ]
+}

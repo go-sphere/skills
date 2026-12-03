@@ -89,7 +89,37 @@ skill_md_count="$(find "$SKILLS_DIR" -name SKILL.md | wc -l | tr -d '[:space:]')
   fail "found $skill_md_count SKILL.md files for ${#skill_dirs[@]} skills; a SKILL.md sits outside skills/<group>/<name>/"
 pass "found ${#skill_dirs[@]} skills, each with a matching frontmatter name"
 
-# 1a. The sphere router's Workflow Map must cover every other skill and name only real ones.
+# 1a. .claude-plugin/marketplace.json is what groups skills in the `npx skills add` picker.
+# Each plugin is one group: it is named after its directory and lists that directory's skills, every skill exactly once.
+python3 -I - "$ROOT_DIR" "${skill_dirs[@]}" <<'PY' || fail "marketplace.json does not match the skills/<group>/<name> layout"
+import json, pathlib, sys
+
+root = pathlib.Path(sys.argv[1])
+skills = sys.argv[2:]
+manifest = json.loads((root / ".claude-plugin" / "marketplace.json").read_text())
+listed = []
+ok = True
+for plugin in manifest.get("plugins", []):
+    name = plugin.get("name", "")
+    for path in plugin.get("skills", []):
+        parts = path.split("/")
+        if len(parts) != 4 or parts[:2] != [".", "skills"] or parts[2] != name:
+            print(f"[FAIL] plugin {name!r} lists {path!r}; expected ./skills/{name}/<skill>", file=sys.stderr)
+            ok = False
+        elif not (root / path / "SKILL.md").is_file():
+            print(f"[FAIL] plugin {name!r} lists {path!r}, which has no SKILL.md", file=sys.stderr)
+            ok = False
+        listed.append(parts[-1])
+for skill in sorted(set(skills) | set(listed)):
+    count = listed.count(skill)
+    if count != 1:
+        print(f"[FAIL] skill {skill!r} is listed {count} times in marketplace.json plugins", file=sys.stderr)
+        ok = False
+sys.exit(0 if ok else 1)
+PY
+pass "marketplace.json lists every skill once, in the plugin named after its group"
+
+# 1b. The sphere router's Workflow Map must cover every other skill and name only real ones.
 ROUTER="$SKILLS_DIR/sphere/sphere/SKILL.md"
 map_names="$(section "$ROUTER" "## Workflow Map" | grep -oE '^- `[a-z0-9-]+`' | sed -E 's/^- `(.*)`$/\1/' | sort -u)"
 [ -n "$map_names" ] || fail "router Workflow Map lists no skills"
@@ -110,7 +140,7 @@ for name in "${skill_dirs[@]}"; do
 done
 pass "router Workflow Map covers all $((${#skill_dirs[@]} - 1)) other skills and names only real ones"
 
-# 1b. The router carries the stage-handoff contract that every Related Skills block relies on.
+# 1c. The router carries the stage-handoff contract that every Related Skills block relies on.
 grep -q '^## Stage Handoffs$' "$ROUTER" || fail "router is missing the '## Stage Handoffs' section"
 section "$ROUTER" "## Stage Handoffs" | grep -q "do not stall" ||
   fail "router Stage Handoffs section is missing the do-not-stall rule"
