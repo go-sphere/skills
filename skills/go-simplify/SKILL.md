@@ -1,11 +1,11 @@
 ---
 name: go-simplify
-description: Audit and safely simplify Go code for over-design, over-optimization, and over-defensive coding, then apply behavior-neutral cleanups that never break the exported API or the tests. Use when asked to simplify, slim down, or review Go code for leanness, over-engineering, or dead defensive checks — including 精简, 过度设计, 过度优化, 过度防御, 死代码清理. Not for test content — that is `go-test`.
+description: Audit and safely simplify Go code for over-design, over-optimization, and over-defensive coding, then apply behavior-neutral cleanups that never break the exported API or the tests. Use when asked to simplify, slim down, or review Go code for leanness, over-engineering, or dead defensive checks — including 精简, 过度设计, 过度优化, 过度防御, 提前抽象, 死代码清理. Not for test content — that is `go-test`.
 ---
 
 # Go Simplify
 
-Audit a Go codebase for three classes of excess — **over-design**, **over-optimization**, and **over-defensive coding** — and safely slim it down. Two deliverables: the applied behavior-neutral cleanups, and a written list of findings deliberately left alone.
+Audit a Go codebase against four coding rules (R1–R4) for four classes of excess — **over-design**, **over-optimization**, **over-defensive coding**, and **error-flow excess** — and safely slim it down. Two deliverables: the applied behavior-neutral cleanups, and a written list of findings deliberately left alone.
 
 ## Rules (non-negotiable, in this order)
 
@@ -13,6 +13,8 @@ Audit a Go codebase for three classes of excess — **over-design**, **over-opti
 2. **Satisfy the tests.** The test suite is this skill's safety net, not an obstacle — see "Test-vetoed findings" below.
 3. **Zero behavior change.** That includes behavior on invalid input: turning code that silently ignores a nil option into code that panics is a bug you introduced.
 4. **A scan result is a hypothesis, not a fact.** Every "dead code" claim produced by a subagent or a first-pass scan must be verified by reading the source yourself, one finding at a time, before you touch anything. In practice roughly 5% of "dead code" claims are wrong.
+5. **Never add a defense while simplifying.** When a check, retry, lock, or fallback looks missing, report its trigger condition, risk evidence, and complexity cost, and leave the decision to the user (R1).
+6. **Never remove a rule's floor.** Necessary error handling, resource release, concurrency safety, boundary validation, and every necessary `if err != nil` stay, however redundant they look.
 
 ## Test-vetoed Findings
 
@@ -23,11 +25,12 @@ identifier.
 
 ## Judgment Criteria
 
-What separates the three classes:
+The four coding rules are the standard: R1 no over-defense, R2 validate at the boundary and trust the contract inside, R3 no premature abstraction, R4 explicit errors and simple flow. Tag every finding with its class and its rule. What separates the classes:
 
-- **Over-design**: structural cost paid for requirements that do not exist (injection points nobody injects, empty files reserved for the future, abstraction layers with zero callers, sentinel values behaviorally identical to the zero value).
-- **Over-optimization**: complexity with no measurement behind it (wrong capacity hints, reuse tricks on cold paths, eager allocation that could be lazy). It has a mirror image: **failing to be lazy when laziness is possible** is also overpaying.
-- **Over-defensive coding**: checks against states that cannot occur (nil under a paired-lock protocol, index bounds on a range index, re-validation of an already-normalized value, unreachable error branches).
+- **Over-design (R3)**: structural cost paid for requirements that do not exist (injection points nobody injects, empty files reserved for the future, single-use helpers, interfaces with one implementation, generics with one instantiation, sentinel values behaviorally identical to the zero value).
+- **Over-optimization (no rule; no benchmark)**: complexity with no measurement behind it (wrong capacity hints, reuse tricks on cold paths, eager allocation that could be lazy). It has a mirror image: **failing to be lazy when laziness is possible** is also overpaying.
+- **Over-defensive coding (R1, R2)**: checks, fallbacks, retries, or locks against states that cannot occur (nil under a paired-lock protocol, index bounds on a range index, the same validation repeated at every layer, retries around a deterministic call).
+- **Error-flow excess (R4)**: nesting that early returns flatten, and one function split into single-use fragments. Swallowed errors and `panic`/`recover` used as control flow violate R4 too, but fixing them changes behavior: report only.
 
 Misclassifying a finding is not the problem. Being unsure **whether to delete it** is — when in doubt, put it under "report only".
 
@@ -35,7 +38,8 @@ Misclassifying a finding is not the problem. Being unsure **whether to delete it
 
 | Read | When |
 |------|------|
-| [references/patterns.md](references/patterns.md) | Always, before scanning — the detection catalog for all three excess classes |
+| [references/coding-rules.md](references/coding-rules.md) | Always, before scanning — the four rules, their floors, the rule-to-pattern map, and the R1–R4 patterns |
+| [references/patterns.md](references/patterns.md) | Always, before scanning — the detection catalog for over-design, over-optimization, and over-defense |
 | [references/review-guardrails.md](references/review-guardrails.md) | Before editing any match — the pitfall checklist and the legitimate-defense whitelist |
 
 ## Steps
@@ -46,13 +50,13 @@ Run the full test suite first and confirm it passes. Record the result. If the b
 
 ### Step 2: Scan by module, in parallel
 
-For large repositories (more than ~50 Go files), dispatch several read-only exploration agents grouped by module (for example core/log/cache/server/storage). Give every agent the same pattern list (read [references/patterns.md](references/patterns.md)) and require it to report only findings whose surrounding context it actually read:
+For large repositories (more than ~50 Go files), dispatch several read-only exploration agents grouped by module (for example core/log/cache/server/storage). Give every agent the same rules and pattern lists (`coding-rules.md` and `patterns.md`) and require it to report only findings whose surrounding context it actually read:
 
 ```
-file:line | code excerpt (2-5 lines) | class (design/optimization/defense) | why it is excess | does the change touch the exported API
+file:line | code excerpt (2-5 lines) | class (design/optimization/defense/error-flow) | rule (R1-R4 or none) | why it is excess | does the change touch the exported API
 ```
 
-For small repositories, scan directly yourself. Before scanning, read [references/patterns.md](references/patterns.md); it also carries the **legitimate-defense whitelist** — code that looks excessive but carries a comment explaining a real reachable path. Do not report anything on that whitelist.
+For small repositories, scan directly yourself. Before scanning, read `coding-rules.md` and `patterns.md`. Do not report anything on the **legitimate-defense whitelist** in `review-guardrails.md` — code that looks excessive but carries a real reachable path or is a rule's floor.
 
 ### Step 3: Verify every finding yourself (core step, never skipped)
 
@@ -66,8 +70,8 @@ For each candidate finding, complete four checks before editing:
 ### Step 4: Sort into three buckets
 
 - **Change now**: unexported, proven dead or a provably equivalent simplification, and not referenced by tests.
-- **Report only**: speculative surface on the exported API (interfaces, constructors, sentinel errors nobody uses) — list them as deprecation candidates for the next major version; do not delete them.
-- **Keep**: legitimate defenses that survived verification. They go into the "deliberately untouched" section of the final report with their rationale.
+- **Report only**: speculative surface on the exported API (interfaces, constructors, sentinel errors nobody uses) — list them as deprecation candidates for the next major version; do not delete them. Rule violations whose fix changes behavior also go here: swallowed errors, `panic`/`recover` as control flow, missing boundary validation, and lock or retry removals without a full caller proof.
+- **Keep**: legitimate defenses that survived verification, and every rule's floor. They go into the "deliberately untouched" section of the final report with their rationale.
 
 ### Step 5: Edit in small batches, verify immediately
 
@@ -85,8 +89,8 @@ Edit package by package in small batches and run that package's tests after each
 
 The report must contain all three parts:
 
-1. **What changed**, grouped by the three classes, each entry with file:line and a one-line reason.
-2. **Deliberately untouched**: legitimate defenses plus exported-surface debt, each with its rationale. This list is what stops a future reader (or a future you) from damaging the same code again.
+1. **What changed**, grouped by the four classes, each entry with file:line, its rule (R1–R4), and a one-line reason.
+2. **Deliberately untouched**: legitimate defenses, rule floors, exported-surface debt, and behavior-changing rule violations, each with its rationale. A defense you believe is missing appears here with its trigger condition, risk evidence, and complexity cost (R1). This list is what stops a future reader (or a future you) from damaging the same code again.
 3. **Verification evidence**: the actual outcomes of the build, test, race, lint, and api-compat runs.
 
 ## Related Skills

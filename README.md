@@ -72,7 +72,7 @@ without re-classifying from scratch.
 
 - `go-test` audits, repairs, and writes behavior-focused Go tests, reusable interface contract suites, and justified golden tests.
 - `go-doc` writes self-contained Go API comments and verified usage examples so consumers and AI agents can get started through `go doc`.
-- `go-simplify` audits Go code for over-design, over-optimization, and over-defensive checks, then applies behavior-neutral cleanups against a green test baseline while never breaking the exported API.
+- `go-simplify` audits Go code against four coding rules (no over-defense, validate at the boundary, no premature abstraction, explicit errors with simple flow) for over-design, over-optimization, over-defensive checks, and error-flow excess, then applies behavior-neutral cleanups against a green test baseline while never breaking the exported API.
 - `go-migrate` migrates a legacy or foreign-language codebase to idiomatic Go on the latest stable release, proving behavior parity with a differential A/B harness and recording telemetry, benchmarks, Go PGO results, and an HTML infographic.
 ### Requirements and planning
 

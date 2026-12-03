@@ -14,6 +14,9 @@ alone.
 - **T6** An exported constructor's defensive copy may protect a legal special usage: when the functional Option is an exported type, users can write custom Options that store shared pointers, and the copy defends against post-call mutation. Do not delete it as over-defensiveness.
 - **T7** Lazy-allocation rewrites must pass static analysis: nilaway-class tools are sensitive to "pass nil as an argument, then dereference it". Run the lint gate after the change, and adjust the shape if it fails (for example, keep a non-nil outer function).
 - **T8** A comment left behind after deleting a check must say **why it is safe** (which lock order or unique construction site it depends on), not what was deleted.
+- **T9** Flattening into early returns (E1) must keep behavior identical: variables declared in an `if` init statement change scope, `defer` statements must still run in the same order, and a named result must keep the value it returned before.
+- **T10** Before replacing an interface with its concrete type (A2), grep for `var _ I = (*T)(nil)` assertions, test fakes, and `//go:generate` mock directives. Any of them means the interface is in use: keep it.
+- **T11** Never add a check, retry, lock, or fallback while simplifying. A defense that looks missing goes to "report only" with its trigger condition, risk evidence, and complexity cost (rule R1).
 
 ## V. Legitimate-Defense Whitelist (never report these)
 
@@ -28,6 +31,10 @@ These patterns look excessive but carry real weight. Skip them entirely when sca
 7. **Complex queues pinned by stall/concurrency tests**: a custom bounded queue replacing `io.Pipe` usually exists because the write path must never block on a slow consumer.
 8. **Tool-driven explicit allocation**: a map allocated early with a comment saying "so nilaway can see the reachability" — a weighed trade-off is not a problem.
 9. **The static-analysis gate itself**: nilaway's presence in the lint gate is what demands explicit nil handling; work with it rather than fighting it.
+10. **Resource release** (rule R1 floor): `defer cancel()`, `defer rows.Close()`, `defer mu.Unlock()`, `resp.Body.Close()`, and the error check on `Close` of a file opened for writing. They look like boilerplate; they are the floor.
+11. **Concurrency safety on shared state** (rule R1 floor): a lock, atomic, or channel guarding state that an exported API or a spawned goroutine can reach.
+12. **Validation that a type cannot express, or that follows a change** (rule R2 floor): business constraints (ranges, ownership, state-machine transitions), and re-validation of data read back from a database, cache, remote service, or deserializer.
+13. **Layers a layout contract mandates** (rule R3 floor): for example the `internal/biz`, `internal/service`, and `internal/pkg/dao` split of a go-sphere layout. A thin layer there is the contract, not premature abstraction.
 
 ## Test-vetoed Findings: Two Worked Cases
 
