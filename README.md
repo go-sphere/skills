@@ -90,7 +90,7 @@ without re-classifying from scratch.
 ## Default CLAUDE.md
 
 [CLAUDE.TEMPLATE.md](CLAUDE.TEMPLATE.md) is a starting `CLAUDE.md` for a go-sphere
-project: general coding-behavior guidelines plus go-sphere conventions. Copy it to the
+project: general coding-behavior guidelines, Go coding rules, and go-sphere conventions. Copy it to the
 project root as `CLAUDE.md` (or `AGENTS.md`) and fill in the project-specific section.
 
 ## Tech Stack
