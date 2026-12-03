@@ -72,7 +72,7 @@ Do not duplicate behavior from this list. Document the reuse decision in the fin
 | Storage | `storage/*` (`s3`, `qiniu`, `local`, `fileserver`, `kvcache`) |
 | Logging | `log/*` |
 | Message queue | `mq/*` (Redis, in-memory) |
-| Search | `search`, `search/meilisearch` |
+| Search | `github.com/go-sphere/x/search`, `x/search/meilisearch` (separate `x` module) |
 | Scheduling | `scheduler/*` (`cron`, `asynq`) |
 | Infrastructure | `infra/*` (Redis client, SQLite) |
 | Utilities | `utils/*`, `test/*` |
