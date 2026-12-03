@@ -73,7 +73,7 @@ Do not duplicate behavior from this list. Document the reuse decision in the fin
 | Logging | `log/*` |
 | Message queue | `mq/*` (Redis, in-memory) |
 | Search | `github.com/go-sphere/x/search`, `x/search/meilisearch` (separate `x` module) |
-| Scheduling | `scheduler/*` (`cron`, `asynq`) |
+| Scheduling | `github.com/go-sphere/x/scheduler`, `x/scheduler/cron`, `x/scheduler/asynq` (separate `x` module) |
 | Infrastructure | `infra/*` (Redis client, SQLite) |
 | Utilities | `utils/*`, `test/*` |
 | Core helpers | `core/pool`, `core/safe` |
