@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for skills/delegate/scripts/delegate.py. They never start an agent."""
+"""Unit tests for skills/agent/delegate/scripts/delegate.py. They never start an agent."""
 import importlib.util
 import json
 import os
@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parent.parent / "skills" / "delegate" / "scripts" / "delegate.py"
+SCRIPT = Path(__file__).resolve().parent.parent / "skills" / "agent" / "delegate" / "scripts" / "delegate.py"
 spec = importlib.util.spec_from_file_location("delegate", SCRIPT)
 delegate = importlib.util.module_from_spec(spec)
 sys.modules["delegate"] = delegate

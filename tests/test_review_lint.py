@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for skills/review-loop/scripts/review_lint.py. Folders are built in a temp directory."""
+"""Unit tests for skills/planning/review-loop/scripts/review_lint.py. Folders are built in a temp directory."""
 import importlib.util
 import io
 import subprocess
@@ -9,7 +9,7 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parent.parent / "skills" / "review-loop"
+SKILL = Path(__file__).resolve().parent.parent / "skills" / "planning" / "review-loop"
 spec = importlib.util.spec_from_file_location("review_lint", SKILL / "scripts" / "review_lint.py")
 assert spec is not None and spec.loader is not None
 review_lint = importlib.util.module_from_spec(spec)

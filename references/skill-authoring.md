@@ -37,6 +37,25 @@ Rules:
 4. The directory name, the frontmatter `name`, and every reference must match. When a skill is
    renamed, add its old name to `STALE_NAMES` in `tests/validate-skill-references.sh`.
 
+## Skill Directories
+
+A skill lives at `skills/<group>/<name>/SKILL.md`:
+
+| Group | Skills |
+|-------|--------|
+| `sphere` | the `sphere` router and every `sphere-<topic>` skill |
+| `go` | every `go-<topic>` skill |
+| `planning` | requirements, specs, improvement plans, and code review |
+| `agent` | running and coordinating other agents |
+
+Rules:
+
+1. A group directory holds skill directories only. A `SKILL.md` in a group directory makes
+   `npx skills add` treat the group as one skill and skip everything inside it.
+2. Names are unique across groups, because the installer puts every skill in one flat directory.
+3. A script that reaches another skill by relative path (`rex-agent` finds `../../delegate`)
+   only works when both skills share a group, matching the flat installed layout.
+
 ## Size Budgets
 
 | File | Budget | Why |
@@ -84,7 +103,7 @@ Use these headings, in this order, omitting any that carry nothing:
 ## Related Skills  # required; Upstream / Downstream / Boundary / Companion / fallback
 ```
 
-Router exception: `skills/sphere/SKILL.md` is a top-level skill router rather than a task execution skill. Instead of `## Inputs`, `## Steps`, `## Reference Map`, and `## Output`, it uses `## Routing Rules`, `## Workflow Map`, `## Stage Handoffs`, `## Operating Constraints`, and `## Related Skills`, and owns no `references/` files. `tests/validate-skill-references.sh` explicitly checks its `## Workflow Map` coverage and `## Stage Handoffs` contract while still enforcing size budgets, the description formula, and `## Related Skills`.
+Router exception: `skills/sphere/sphere/SKILL.md` is a top-level skill router rather than a task execution skill. Instead of `## Inputs`, `## Steps`, `## Reference Map`, and `## Output`, it uses `## Routing Rules`, `## Workflow Map`, `## Stage Handoffs`, `## Operating Constraints`, and `## Related Skills`, and owns no `references/` files. `tests/validate-skill-references.sh` explicitly checks its `## Workflow Map` coverage and `## Stage Handoffs` contract while still enforcing size budgets, the description formula, and `## Related Skills`.
 
 Rules:
 
@@ -150,5 +169,5 @@ Required on every skill. Exact bullet labels, because the test greps them:
 3. `SKILL.md` is under 150 lines and follows the section order.
 4. Every reference file is linked from the Reference Map with a load-when condition.
 5. No reference file exceeds 200 lines.
-6. `README.md` still describes the skill correctly, and the Workflow Map in `skills/sphere/SKILL.md` lists it.
+6. `README.md` still describes the skill correctly, and the Workflow Map in `skills/sphere/sphere/SKILL.md` lists it.
 7. The name follows the pattern in Skill Names.

@@ -41,33 +41,56 @@ section() {
   ' "$file"
 }
 
+# Print the directory of the named skill, searching every group.
+skill_dir() {
+  local dir
+  for dir in "$SKILLS_DIR"/*/"$1"; do
+    if [ -f "$dir/SKILL.md" ]; then
+      printf '%s\n' "$dir"
+      return 0
+    fi
+  done
+  return 1
+}
+
 # A backticked token is a valid skill reference when a real skill directory exists.
 resolve_token() {
   local token="$1"
   case "$NON_SKILL_REFERENCES" in
     *" $token "*) return 0 ;;
   esac
-  [ -f "$SKILLS_DIR/$token/SKILL.md" ]
+  skill_dir "$token" >/dev/null
 }
 
-# 1. Skill inventory: every directory has a SKILL.md whose frontmatter name matches.
+# 1. Skill inventory: each skill lives at skills/<group>/<name>/SKILL.md with a matching frontmatter name.
+# A group directory must not hold a SKILL.md: the skills installer stops descending at the first one it finds.
+for file in "$SKILLS_DIR/SKILL.md" "$SKILLS_DIR"/*/SKILL.md; do
+  [ ! -e "$file" ] || fail "group directory holds a SKILL.md, which hides its skills from the installer: $(display_path "$file")"
+done
+
 skill_dirs=()
 while IFS= read -r dir; do
-  skill_dirs+=("$(basename "$dir")")
-done < <(find "$SKILLS_DIR" -mindepth 1 -maxdepth 1 -type d | sort)
+  file="$dir/SKILL.md"
+  [ -f "$file" ] || fail "missing SKILL.md for skill: $(display_path "$dir")"
+  name="$(basename "$dir")"
+  grep -Eq "^name:[[:space:]]*$name[[:space:]]*$" "$file" ||
+    fail "frontmatter name does not match directory name: $(display_path "$file")"
+  skill_dirs+=("$name")
+done < <(find "$SKILLS_DIR" -mindepth 2 -maxdepth 2 -type d | sort)
 
 [ "${#skill_dirs[@]}" -eq 18 ] || fail "expected 18 skill directories, found ${#skill_dirs[@]}"
 
-for name in "${skill_dirs[@]}"; do
-  file="$SKILLS_DIR/$name/SKILL.md"
-  [ -f "$file" ] || fail "missing SKILL.md for skill: $name"
-  grep -Eq "^name:[[:space:]]*$name[[:space:]]*$" "$file" ||
-    fail "frontmatter name does not match directory name: $(display_path "$file")"
-done
+# The installer flattens groups into one directory per name, so names must be unique across groups.
+duplicates="$(printf '%s\n' "${skill_dirs[@]}" | sort | uniq -d)"
+[ -z "$duplicates" ] || fail "skill names repeat across groups: $duplicates"
+
+skill_md_count="$(find "$SKILLS_DIR" -name SKILL.md | wc -l | tr -d '[:space:]')"
+[ "$skill_md_count" -eq "${#skill_dirs[@]}" ] ||
+  fail "found $skill_md_count SKILL.md files for ${#skill_dirs[@]} skills; a SKILL.md sits outside skills/<group>/<name>/"
 pass "found ${#skill_dirs[@]} skills, each with a matching frontmatter name"
 
 # 1a. The sphere router's Workflow Map must cover every other skill and name only real ones.
-ROUTER="$SKILLS_DIR/sphere/SKILL.md"
+ROUTER="$SKILLS_DIR/sphere/sphere/SKILL.md"
 map_names="$(section "$ROUTER" "## Workflow Map" | grep -oE '^- `[a-z0-9-]+`' | sed -E 's/^- `(.*)`$/\1/' | sort -u)"
 [ -n "$map_names" ] || fail "router Workflow Map lists no skills"
 
@@ -95,7 +118,7 @@ pass "router carries the Stage Handoffs contract"
 
 # 2. Every skill carries a complete Related Skills block.
 for name in "${skill_dirs[@]}"; do
-  file="$SKILLS_DIR/$name/SKILL.md"
+  file="$(skill_dir "$name")/SKILL.md"
   block="$(section "$file" "## Related Skills")"
   [ -n "$block" ] || fail "missing '## Related Skills' section: $(display_path "$file")"
   for label in Upstream Downstream Boundary Companion; do
@@ -109,7 +132,7 @@ pass "every skill has a Related Skills block with Upstream, Downstream, Boundary
 
 # 3. Every skill named inside a Related Skills block must exist.
 for name in "${skill_dirs[@]}"; do
-  file="$SKILLS_DIR/$name/SKILL.md"
+  file="$(skill_dir "$name")/SKILL.md"
   while IFS= read -r token; do
     [ -n "$token" ] || continue
     resolve_token "$token" || fail "Related Skills names an unknown skill '$token': $(display_path "$file")"
@@ -119,7 +142,7 @@ pass "every skill named in a Related Skills block resolves to a real skill"
 
 # 4. Description boundary clauses must point at real skills.
 for name in "${skill_dirs[@]}"; do
-  file="$SKILLS_DIR/$name/SKILL.md"
+  file="$(skill_dir "$name")/SKILL.md"
   while IFS= read -r token; do
     [ -n "$token" ] || continue
     resolve_token "$token" || fail "description boundary clause names an unknown skill '$token': $(display_path "$file")"
@@ -156,11 +179,11 @@ pass "no stale API references remain"
 
 # 6. Every reference link inside a SKILL.md must resolve to an existing file.
 for name in "${skill_dirs[@]}"; do
-  file="$SKILLS_DIR/$name/SKILL.md"
+  file="$(skill_dir "$name")/SKILL.md"
   while IFS= read -r link; do
     [ -n "$link" ] || continue
     target="${link%%#*}"
-    [ -f "$SKILLS_DIR/$name/$target" ] ||
+    [ -f "$(skill_dir "$name")/$target" ] ||
       fail "SKILL.md links a missing reference file: $(display_path "$file") -> $link"
   done < <(grep -oE '\]\(references/[^)#]+\.md' "$file" | sed -E 's/^\]\(//')
 done
@@ -169,9 +192,9 @@ pass "every SKILL.md reference link resolves to a file"
 # 7. Framework packs must be linked from their skill's SKILL.md, and linked packs must exist.
 pack_count=0
 for name in "${skill_dirs[@]}"; do
-  pack_dir="$SKILLS_DIR/$name/references/frameworks"
+  pack_dir="$(skill_dir "$name")/references/frameworks"
   [ -d "$pack_dir" ] || continue
-  file="$SKILLS_DIR/$name/SKILL.md"
+  file="$(skill_dir "$name")/SKILL.md"
   while IFS= read -r pack; do
     [ -n "$pack" ] || continue
     pack_count=$((pack_count + 1))
@@ -191,7 +214,7 @@ REFERENCE_LINE_BUDGET=200
 DESCRIPTION_CHAR_BUDGET=400
 
 for name in "${skill_dirs[@]}"; do
-  file="$SKILLS_DIR/$name/SKILL.md"
+  file="$(skill_dir "$name")/SKILL.md"
   lines="$(wc -l < "$file" | tr -d '[:space:]')"
   [ "$lines" -le "$SKILL_LINE_BUDGET" ] ||
     fail "SKILL.md exceeds $SKILL_LINE_BUDGET lines ($lines): $(display_path "$file")"
@@ -200,7 +223,7 @@ pass "every SKILL.md is within the $SKILL_LINE_BUDGET-line budget"
 
 # 9. Reference files stay small enough to load one at a time.
 for name in "${skill_dirs[@]}"; do
-  ref_dir="$SKILLS_DIR/$name/references"
+  ref_dir="$(skill_dir "$name")/references"
   [ -d "$ref_dir" ] || continue
   while IFS= read -r ref; do
     lines="$(wc -l < "$ref" | tr -d '[:space:]')"
@@ -212,7 +235,7 @@ pass "every reference file is within the $REFERENCE_LINE_BUDGET-line budget"
 
 # 10. Descriptions stay cheap: one line, under budget, and they say when to use the skill.
 for name in "${skill_dirs[@]}"; do
-  file="$SKILLS_DIR/$name/SKILL.md"
+  file="$(skill_dir "$name")/SKILL.md"
   desc_lines="$(grep -c '^description:' "$file")"
   [ "$desc_lines" -eq 1 ] ||
     fail "expected exactly one 'description:' line, found $desc_lines: $(display_path "$file")"
@@ -232,9 +255,9 @@ pass "every description is one line, within $DESCRIPTION_CHAR_BUDGET characters,
 
 # 11. Progressive disclosure: every reference file is reachable from its SKILL.md.
 for name in "${skill_dirs[@]}"; do
-  ref_dir="$SKILLS_DIR/$name/references"
+  ref_dir="$(skill_dir "$name")/references"
   [ -d "$ref_dir" ] || continue
-  file="$SKILLS_DIR/$name/SKILL.md"
+  file="$(skill_dir "$name")/SKILL.md"
   while IFS= read -r ref; do
     rel="references/${ref#"$ref_dir"/}"
     grep -q "]($rel)" "$file" ||
@@ -247,7 +270,7 @@ pass "every reference file is linked from its skill's Reference Map"
 
 # 12. Reference files must not dangle: relative links between them have to resolve.
 for name in "${skill_dirs[@]}"; do
-  ref_dir="$SKILLS_DIR/$name/references"
+  ref_dir="$(skill_dir "$name")/references"
   [ -d "$ref_dir" ] || continue
   while IFS= read -r ref; do
     while IFS= read -r link; do

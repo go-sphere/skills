@@ -2,7 +2,7 @@
 
 Agent skills for the go-sphere ecosystem: requirement and spec writing, go-sphere
 scaffold delivery, Go test and documentation engineering, and multi-agent
-orchestration. Each skill is a directory under `skills/` with a `SKILL.md` that
+orchestration. Each skill is a directory under `skills/<group>/` with a `SKILL.md` that
 coding agents can load on demand.
 
 The repository URL is `https://github.com/go-sphere/skills`.
@@ -41,11 +41,18 @@ assumes:
 | `go-*` | any Go repository | `go-test`, `go-doc`, `go-simplify`, `go-migrate` |
 | no prefix | nothing; general purpose | `sphere`, `interview-me`, `prd`, `spec`, `improve`, `review-loop`, `delegate`, `rex-desktop` |
 
+In this repository the skills are grouped by directory: `skills/sphere/` (the `sphere` router and
+`sphere-*`), `skills/go/` (`go-*`), `skills/planning/` (`interview-me`, `prd`, `spec`, `improve`,
+`review-loop`), and `skills/agent/` (`delegate`, `rex-desktop`). Groups exist only in the repository:
+`npx skills add` installs every skill flat under its own name, so `--skill <name>` and `/<name>`
+do not change. Copying or linking this repository straight into an agent's skills directory does
+not work, because agents look only one directory deep.
+
 ## Choosing a Skill
 
 Not sure which skill to use? Run `/sphere`, or ask the agent to use the `sphere` skill. It routes
 the task to one skill and names the next one when that skill finishes. The stage order and the
-full map live in [skills/sphere/SKILL.md](skills/sphere/SKILL.md), and `tests/run-tests.sh`
+full map live in [skills/sphere/sphere/SKILL.md](skills/sphere/sphere/SKILL.md), and `tests/run-tests.sh`
 keeps that map in sync with the skills in this repository.
 
 The go-sphere delivery lifecycle runs `interview-me` → `prd` → `spec` → `sphere-ent` /

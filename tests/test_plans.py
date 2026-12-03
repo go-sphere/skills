@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for skills/improve/scripts/plans.py. They build throwaway git repositories."""
+"""Unit tests for skills/planning/improve/scripts/plans.py. They build throwaway git repositories."""
 import importlib.util
 import io
 import json
@@ -11,7 +11,7 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parent.parent / "skills" / "improve"
+SKILL = Path(__file__).resolve().parent.parent / "skills" / "planning" / "improve"
 spec = importlib.util.spec_from_file_location("plans", SKILL / "scripts" / "plans.py")
 assert spec is not None and spec.loader is not None
 plans = importlib.util.module_from_spec(spec)
