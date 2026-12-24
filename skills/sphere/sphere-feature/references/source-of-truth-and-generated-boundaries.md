@@ -17,7 +17,7 @@ editable *and* `mixed`, which means edit it carefully rather than freely.
 | Generated API | ❌ NO | `api/**/*.pb.go`, `api/**/*.sphere.pb.go`, `api/**/*_errors.pb.go`, `api/**/*.<key>.pb.go` |
 | Generated Ent | ❌ NO | `internal/pkg/database/ent/**` |
 | Generated bind/map | ❌ NO | `internal/pkg/render/entbind/**`, `entmap/**` |
-| Wire gen | ❌ NO | `cmd/app/wire_gen.go` |
+| Silk / Wire gen | ❌ NO | `cmd/app/wire_gen.go` |
 
 ---
 
@@ -45,7 +45,7 @@ editable *and* `mixed`, which means edit it carefully rather than freely.
 | Bind/Map | `internal/pkg/render/{entbind,entmap}/**` |
 | entpb proto | `proto/entpb/entpb.proto` |
 | Swagger | `swagger/**` |
-| Wire DI | `cmd/app/wire_gen.go` |
+| Silk / Wire DI | `cmd/app/wire_gen.go` |
 | Resolved config | `config_gen.json`, `config.json` |
 | Build output | `build/**`, `var/**` |
 | Dep locks | `buf.lock`, `go.sum` |

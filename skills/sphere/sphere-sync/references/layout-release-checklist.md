@@ -4,7 +4,7 @@ Use this when the change is to a **layout repository itself**, not to a generate
 
 - [ ] README capabilities and `make help` output are accurate.
 - [ ] `.sphere/layout.json` ownership patterns do not overlap.
-- [ ] All derived outputs were regenerated after schema, proto, or Wire changes.
+- [ ] All derived outputs were regenerated after schema, proto, or Silk/DI changes.
 - [ ] `make check` and `make build` pass from a clean checkout.
 - [ ] Provider-specific dependencies exist only in provider-specific layouts.
 - [ ] Breaking template changes are documented.

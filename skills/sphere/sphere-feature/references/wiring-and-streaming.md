@@ -3,12 +3,16 @@
 What to do around the method bodies: dependency injection, import and naming rules, finding
 existing code to reuse, and the server-streaming SSE template.
 
-## Wire Injection
+## DI Injection (Silk / Wire)
+
+Official Sphere layouts use [Silk](https://github.com/wireinject/silk) (a lightweight drop-in alternative to Wire) imported as `wire "github.com/wireinject/silk"`.
 
 When adding usecase dependencies:
 
 `internal/service/wire.go`:
 ```go
+import wire "github.com/wireinject/silk"
+
 var ProviderSet = wire.NewSet(
     NewService,
     usecase.NewUsecase,

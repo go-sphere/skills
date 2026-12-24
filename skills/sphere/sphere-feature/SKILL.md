@@ -56,7 +56,7 @@ Cross-layer.
 | [references/service-completion.md](references/service-completion.md) | When methods of a generated `*ServiceHTTPServer` interface must be created or completed — procedure, strategy table, and report additions |
 | [references/service-implementation-best-practices.md](references/service-implementation-best-practices.md) | Before editing a service file — interface assertion, file mapping, append-only procedure, stub template |
 | [references/implementation-templates.md](references/implementation-templates.md) | Writing a CRUD method, an append-only update, or a usecase split |
-| [references/wiring-and-streaming.md](references/wiring-and-streaming.md) | Wire injection, import and naming checks, reuse lookups, or a server-streaming method |
+| [references/wiring-and-streaming.md](references/wiring-and-streaming.md) | Silk/Wire DI injection, import and naming checks, reuse lookups, or a server-streaming method |
 | [references/change-checklist.md](references/change-checklist.md) | At step 8, to verify coverage before delivery |
 
 ## Rules
@@ -64,7 +64,7 @@ Cross-layer.
 1. Edit source-of-truth files only. Never patch generated files — the next `make gen` overwrites them.
 2. Run `make gen/proto` after any proto or schema change, or generated code goes stale.
 3. Run `make gen/docs` when the HTTP contract changes, or the API docs drift.
-4. Run `make gen/wire` when DI signatures change, or wire fails and the runtime panics.
+4. Run `make gen/wire` when DI signatures change (runs Silk, a lightweight Wire alternative), or DI generation fails and the runtime panics.
 5. Register every new entity in `cmd/tools/gen/entcrud/main.go`, or bind/map is missing at runtime.
 6. Use `WithIgnoreFields` for timestamps, soft-delete, and secrets, or data leaks into responses.
 7. Keep business errors in the owning service's proto, or errors pollute other services.

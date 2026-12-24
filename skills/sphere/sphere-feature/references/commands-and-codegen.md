@@ -13,7 +13,7 @@ must not point a target at a missing script.
 | `make gen/proto` | Ent + proto + bind/map generation (most common) |
 | `make gen/db` | Ent + autoproto generation |
 | `make gen/docs` | OpenAPI/Swagger refresh |
-| `make gen/wire` | DI wiring refresh |
+| `make gen/wire` | DI wiring refresh (via Silk, a lightweight Wire alternative) |
 | `make gen/dts` | TypeScript type generation |
 | `make gen/all` | Run all generation commands |
 | `make test` | Run the project's Go tests |
