@@ -164,7 +164,7 @@ func _UserService_GetUser0_HTTP_Handler(srv UserServiceHTTPServer) httpx.Handler
 - **Custom Router Types**: swap the default `stdx` engine for Gin, Fiber, Echo, or Hertz via `httpx` adapters and [`protoc-gen-sphere`](https://github.com/go-sphere/protoc-gen-sphere) `router_type` / `context_type` flags
 - **Response Envelope**: override `data_resp_type` / `error_resp_type` / `server_handler_func`
 - **Streaming Wrapper**: override `stream_handler_func` / `stream_type` for generated server streams
-- **Error Parser**: `httpz.SetDefaultErrorParser` to merge validation or domain-specific errors
+- **Error Parser**: `httpz.SetDefaultErrorParser` to merge validation or domain-specific errors; `httpz.WithErrorPolicy` sets it per engine or route group (sphere v0.1.0 or later)
 - **Debug leaks**: `httpz.SetDebugMode(true)` includes `err.Error()` in `ErrorResponse.Error`; production leaves it empty
 
 See the official [HTTP Runtime](https://go-sphere.github.io/docs/guides/http-runtime) guide for envelopes, debug mode, and adapter wiring.

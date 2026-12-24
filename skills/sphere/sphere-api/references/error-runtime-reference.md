@@ -91,7 +91,7 @@ When this error is handled by `httpz.WithJson`, it is converted into an HTTP res
 
 `ErrorResponse.Error` is populated with `err.Error()` only when `httpz.SetDebugMode(true)`. Unclassified errors (a plain `error` that does not implement `httpx.CodeError` / `httpx.MessageError`) report `code: 0` and the generic HTTP status text, so driver and database strings are not leaked to clients.
 
-Use `httpz.SetDefaultErrorParser` in the template (see `internal/pkg/render/errors.go`) to map validation and persistence errors, then fall back to `httpz.ParseError` (the default parser). Do not fall back to `httpx.ParseError`: storage sentinels such as `storageerr.ErrNotFound` carry no HTTP status, and only `httpz.ParseError` maps them to 404/400, so they would render as 500.
+Use `httpz.SetDefaultErrorParser` in the template (see `internal/pkg/render/errors.go`) to map validation and persistence errors, then fall back to `httpz.ParseError` (the default parser). Do not fall back to `httpx.ParseError`: storage sentinels such as `storageerr.ErrNotFound` carry no HTTP status, and only `httpz.ParseError` maps them to 404/400, so they would render as 500. To use a different parser or debug mode for one engine or route group, install `httpz.WithErrorPolicy` on it (sphere v0.1.0 or later).
 
 ## Error Composition
 

@@ -67,15 +67,15 @@ Do not duplicate behavior from this list. Document the reuse decision in the fin
 | Lifecycle/bootstrapping | `core/boot`, `core/task` |
 | HTTP transport | `server/httpz`, `httpx` |
 | Auth/authorization | `server/auth/*`, `server/middleware/auth` |
-| Middleware | `server/middleware/*` (`cors`, `logger`, `online`, `ratelimiter`, `requestid`, `selector`) |
+| Middleware | `server/middleware/*` (`cors`, `deadline`, `logger`, `online`, `ratelimiter`, `requestid`, `selector`, `stack`, `telemetry`) |
 | Caching | `cache/*` (Redis, Memory, BadgerDB) |
 | Storage | `storage/*` (`s3`, `qiniu`, `local`, `fileserver`, `kvcache`) |
 | Logging | `log/*` |
-| Message queue | `mq/*` (Redis, in-memory) |
+| Message queue | `github.com/go-sphere/x/mq`, `x/mq/redis`, `x/mq/memory` (separate `x` module) |
 | Search | `github.com/go-sphere/x/search`, `x/search/meilisearch` (separate `x` module) |
 | Scheduling | `github.com/go-sphere/x/scheduler`, `x/scheduler/cron`, `x/scheduler/asynq` (separate `x` module) |
 | Infrastructure | `infra/*` (Redis client, SQLite) |
-| Utilities | `utils/*`, `test/*` |
+| Utilities | `utils/*` |
 | Core helpers | `core/pool`, `core/safe` |
 
 Placement rule: a helper that is useful across unrelated projects and imports nothing from the
