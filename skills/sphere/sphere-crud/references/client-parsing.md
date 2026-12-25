@@ -32,14 +32,14 @@ Produce a structured decision set for one target module:
 
 ## 1. Client Location and Shape
 
-Default location: `src/api/swagger/Api.ts`. Verify before parsing; projects may stage it elsewhere (for example `src/api/production/swagger/Api.ts`) and the directory that is actually imported wins over the generator's configured copy target.
+Default location: `src/api/swagger/Api.ts`. Verify before parsing; projects may stage it elsewhere (for example `src/api/production/swagger/Api.ts`, or `apps/dash/src/api/generated.ts` in `sphere-dashboard`) and the directory that is actually imported wins over the generator's configured copy target.
 
 Typical shape (swagger-typescript-api output):
 
 - header comment `THIS FILE WAS GENERATED VIA SWAGGER-TYPESCRIPT-API`, `// @ts-nocheck`
 - exported enums and entity interfaces (`ApiDashV1*`, `ZdmakerApiEntpb*`, ...)
 - response envelopes (`HttpzDataResponse*`, older runs `GinxDataResponse*`) with `{ code?, success?, data?: ... }`
-- `class HttpClient` (axios-based) and `class Api` with methods under `new Api(httpClient).api`
+- `class HttpClient` (axios or fetch, depending on the generator options) and `class Api` with methods under `new Api(httpClient).api`
 - method doc blocks carrying `@tags`, `@name`, `@summary`, `@request`
 - operation names derived from the proto operation: `productListList`, `adminCreateCreate`, `productUpdateCreate`
 

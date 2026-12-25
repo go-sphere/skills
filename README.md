@@ -107,7 +107,7 @@ project root as `CLAUDE.md` (or `AGENTS.md`) and fill in the project-specific se
 - Backend framework: [go-sphere](https://github.com/go-sphere)
 - ORM: [ent](https://entgo.io/) (Bun in the `bun` layout)
 - Protocol: Protocol Buffers (proto3)
-- Frontend: Vue 3 + Element Plus (pure-admin-thin); the frontend generator follows whatever framework a project actually uses
+- Frontend: [sphere-dashboard](https://github.com/go-sphere/sphere-dashboard) (React) or Vue 3 + Element Plus (pure-admin-thin); the frontend generator follows whatever framework a project actually uses
 - Code generation: `protoc-gen-sphere`, `protoc-gen-sphere-binding`, `protoc-gen-sphere-errors`, and `protoc-gen-route` (Telegram layout only)
 - Project layouts: `standard`, `simple`, `bun`, `telegram` — created by `sphere-cli create --layout`, each carrying `.sphere/layout.json` ownership rules
 
