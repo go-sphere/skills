@@ -57,7 +57,7 @@ Use Make targets, not raw `go test ./...`, so the project's generation and lint 
 | Proto or schema changed | `make gen/proto` | Ent, proto, bind, and map code. Runs `make gen/db` first |
 | Only Ent code is needed | `make gen/db` | Ent code and `proto/entpb` |
 | HTTP contract changed | `make gen/docs` | Swagger |
-| HTTP contract changed and a frontend uses it | `make gen/docs`, then the frontend's own command | TypeScript client. In `sphere-dashboard`: `pnpm gen:api` with `SPHERE_SWAGGER`. |
+| HTTP contract changed and a frontend uses it | `make gen/docs`, then the frontend's own command | TypeScript client. In `sphere-admin`: `pnpm gen:api` with `SPHERE_SWAGGER`. |
 | A constructor or provider changed | `make gen/wire` | `cmd/app/wire_gen.go`, written by Silk |
 | Proto or schema and a provider changed | `make gen/all` | Everything the layout generates, from a clean state |
 | `api/**` changed and the Makefile has the target | `make codegen-baseline` | `codegen.sha256`; commit it |

@@ -1,6 +1,6 @@
-# Framework Pack: sphere-dashboard (React + TanStack Query workspace)
+# Framework Pack: sphere-admin (React + TanStack Query workspace)
 
-For projects made from the `sphere-dashboard` template. Its root `AGENTS.md` is the authority: it travels with the code, so it describes the parts this project really has. **Read it in full before generating.** When the project has `.agents/skills/add-page/SKILL.md`, follow that for the order of the work and its checks. This pack only maps the skill's steps onto `AGENTS.md` and repeats none of its lists. See [Discovery Wins Over Packs](../conventions-discovery.md#discovery-wins-over-packs).
+For projects made from the `sphere-admin` template. Its root `AGENTS.md` is the authority: it travels with the code, so it describes the parts this project really has. **Read it in full before generating.** When the project has `.agents/skills/add-page/SKILL.md`, follow that for the order of the work and its checks. This pack only maps the skill's steps onto `AGENTS.md` and repeats none of its lists. See [Discovery Wins Over Packs](../conventions-discovery.md#discovery-wins-over-packs).
 
 ## Table of Contents
 - [Detection Signals](#detection-signals)

@@ -34,7 +34,7 @@ Use manifest evidence, not file names alone.
 | Signal | Likely pack |
 |---|---|
 | `vue`, `vue-router`, `element-plus`, `@pureadmin/table`, `pinia`; `src/router/modules/*.ts` | [frameworks/vue-pure-admin.md](frameworks/vue-pure-admin.md) |
-| `@sphere/admin`, `@sphere/client`, `@tanstack/react-query`; `apps/*` and `packages/*` | [frameworks/sphere-dashboard.md](frameworks/sphere-dashboard.md) |
+| `@sphere/admin`, `@sphere/client`, `@tanstack/react-query`; `apps/*` and `packages/*` | [frameworks/sphere-admin.md](frameworks/sphere-admin.md) |
 | `react`, `react-router-dom`, Tailwind, `lucide-react`, shadcn-style `src/shared/components/ui/` | [frameworks/react-spa.md](frameworks/react-spa.md) |
 | anything else | generic fallback protocol below |
 

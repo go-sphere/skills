@@ -26,7 +26,7 @@ non-CRUD endpoints (retry, enable, disable, export), and permission-gated contro
 | `pageMode` | `crud` | `crud`, `dashboard`, `mixed` |
 | `forceDetailPage` | `auto` | `auto` includes detail only when the endpoint exists and the project pattern has one |
 | `routeBase` | from discovery | route path root; falls back to `/<kebab-module>` |
-| `framework` | `auto` | `auto`, `vue-pure-admin`, `sphere-dashboard`, `react-spa`, `generic` |
+| `framework` | `auto` | `auto`, `vue-pure-admin`, `sphere-admin`, `react-spa`, `generic` |
 | `routeRegistration` | `auto` | an explicit file or registry path when the user already knows it |
 | `permissionIntegration` | `auto` | `auto`, `on`, `off` |
 | `outputMode` | `write` | `write` edits project files; `content` prints full file contents and writes nothing |
@@ -61,7 +61,7 @@ consumption, route registration, or page layout, does.
 | Detected stack | Pack |
 |---|---|
 | Vue 3 + Element Plus / pure-admin-thin | [references/frameworks/vue-pure-admin.md](references/frameworks/vue-pure-admin.md) |
-| The `sphere-dashboard` template: `@sphere/*` workspace packages | [references/frameworks/sphere-dashboard.md](references/frameworks/sphere-dashboard.md) |
+| The `sphere-admin` template: `@sphere/*` workspace packages | [references/frameworks/sphere-admin.md](references/frameworks/sphere-admin.md) |
 | React + react-router + Tailwind primitives | [references/frameworks/react-spa.md](references/frameworks/react-spa.md) |
 | anything else | the fallback protocol in `references/conventions-discovery.md` |
 
@@ -73,7 +73,7 @@ consumption, route registration, or page layout, does.
 | [references/client-parsing.md](references/client-parsing.md) | Always, at step 3 — module resolution, endpoint classification, type inference, consumption detection |
 | [references/page-blueprint.md](references/page-blueprint.md) | Always, at step 5 — the framework-neutral behavior contract per page mode |
 | [references/frameworks/vue-pure-admin.md](references/frameworks/vue-pure-admin.md) | Only when the project is Vue 3 + Element Plus or pure-admin-thin |
-| [references/frameworks/sphere-dashboard.md](references/frameworks/sphere-dashboard.md) | Only when the project comes from the `sphere-dashboard` template |
+| [references/frameworks/sphere-admin.md](references/frameworks/sphere-admin.md) | Only when the project comes from the `sphere-admin` template |
 | [references/frameworks/react-spa.md](references/frameworks/react-spa.md) | Only when the project is any other React SPA with react-router |
 | [references/access-control.md](references/access-control.md) | Only when the project already has a permission system |
 | [references/output-contract.md](references/output-contract.md) | Always, at step 9 — write rules, report format, and the quality gates |
