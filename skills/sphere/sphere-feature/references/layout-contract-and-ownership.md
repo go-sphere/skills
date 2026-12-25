@@ -13,7 +13,7 @@ generated project. Capabilities differ; do not assume the standard layout.
 
 | Layout | `name` | Upstream module | Capabilities |
 |--------|--------|-----------------|--------------|
-| Standard | `standard` | `github.com/go-sphere/sphere-layout` | protobuf, stdx-http, ent, wire, swagger, typescript-client, dashboard, password-auth, local-storage |
+| Standard | `standard` | `github.com/go-sphere/sphere-layout` | protobuf, stdx-http, ent, wire, swagger, dashboard, password-auth, local-storage |
 | Simple | `simple` | `github.com/go-sphere/sphere-simple-layout` | protobuf, stdx-http, wire |
 | Bun | `bun` | `github.com/go-sphere/sphere-bun-layout` | protobuf, stdx-http, bun, wire, swagger, password-auth |
 | Telegram | `telegram` | `github.com/go-sphere/sphere-telegram-layout` | everything in standard, plus telegram-bot |

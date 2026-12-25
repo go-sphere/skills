@@ -101,7 +101,7 @@ report format, and the quality gates. Run every quality gate before reporting.
 
 ## Related Skills
 
-- Upstream — `sphere-api` defines the HTTP contract, and `sphere-feature` runs the generation commands (`make gen/docs`, `make gen/dts`) that produce the TypeScript swagger client; generation cannot start before that client exists in the project.
+- Upstream — `sphere-api` defines the HTTP contract, and `sphere-feature` runs `make gen/docs`, which writes the swagger JSON. The frontend makes its TypeScript client from it with its own command (`pnpm gen:api` in the official dashboard, `make gen/dts` in projects whose Makefile still has it); generation cannot start before that client exists in the project.
 - Downstream — none; generated pages, route registration, and permission wiring are the deliverable. When the UI needs a field or endpoint the client does not expose, hand back to `sphere-api` instead of faking it.
 - Boundary — use `sphere-api` for contract changes and `sphere-feature` for backend, schema, or scaffold work; this skill owns only frontend pages and route registration, in whatever framework the project already uses. `prd` owns page intent when it exists.
 - Companion — none bundled; the framework packs under `references/frameworks/` carry stack conventions, and `vueuse-functions` may be used for composable selection when the project already depends on VueUse.

@@ -58,7 +58,10 @@ if err != nil {
 ## Add a Role
 
 1. Add the constant next to `PermissionAdmin` in the dash service package.
-2. Allow it at startup, in `initDefaultRolesACL`: `acl.Allow(role, resource)`. Names match exactly.
+2. Add it to `Permissions` in the same file, when the project has that function. Login and refresh report
+   from this list what the user may do, and the dashboard shows only that. `initDefaultRolesACL` gives each
+   entry a role of the same name; allow it to other roles there with `acl.Allow(role, resource)`. Names
+   match exactly.
 3. Create a group with `NewPermissionMiddleware[int64](resource, w.acl)` inside `needAuthRoute`.
 4. Store the role on the account. Roles are copied into the access token, so a removed role still works
    until that token expires. The dashboard refresh reads the roles again. The API login has no refresh, so

@@ -33,7 +33,7 @@ proto/
 | `protoc-gen-sphere-errors` | Go error methods on the error enum |
 | `protoc-gen-route` | Non-HTTP routes; Telegram layout only |
 
-Swagger and the TypeScript client are generated from the same contract. The official layouts ignore
+Swagger is generated from the same contract, and a frontend makes its TypeScript client from Swagger. The official layouts ignore
 `api/` and `swagger/` in git. Follow the project's `.gitignore`.
 
 ## What Clients Receive

@@ -20,10 +20,10 @@ apps/dash/src/api/generated.ts            # the generated client, not src/api/sw
 apps/dash/src/api/index.ts                # api, and the entity types that pages use
 apps/dash/src/features/<name>/<name>.tsx  # a createCrud, or <Name>Page.tsx files by hand
 apps/dash/src/routes.tsx                  # one entry makes route, menu and permission check
-apps/dash/src/acl.ts                      # permissions of each role
+apps/dash/src/acl.ts                      # the permissions a page can ask for
 ```
 
-Generated pages go in `apps`, never in `packages`.
+Generated pages go in `apps/dash`, never in `packages`, which the project replaces when it merges a newer version, and never in `apps/playground`, which only holds the examples.
 
 ## Steps
 
@@ -35,9 +35,9 @@ Generated pages go in `apps`, never in `packages`.
 | `pageMode` crud | `createCrud` and `crudPages`. By hand when `AGENTS.md` says so, or when `packages/admin` has no `createCrud` yet |
 | `pageMode` dashboard | `StatStrip`, `Panel` and `BarChart`, as in `features/overview` |
 | Action endpoints | `rowActions` of `createCrud`, or `RowActions` and `ConfirmButton` |
-| Permission | One that exists in `acl.ts`. A new one needs `initDefaultRolesACL` in the backend too |
+| Permission | One that exists in `acl.ts`, or `null` for every logged-in user. A new one needs `Permissions` and `initDefaultRolesACL` in the backend too. In an older project `acl.ts` maps roles to permissions |
 
-UI text is English unless the project has changed it.
+Write UI text in the language of the existing pages. `locale` in `main.tsx` sets that of `packages`; without it, it is English.
 
 ## Verification
 
@@ -47,6 +47,6 @@ UI text is English unless the project has changed it.
 
 - Writing by hand what `createCrud` or a part of `@sphere/admin` covers, or adding an option to `createCrud` for one feature.
 - Adding a state, form, table, chart, HTTP or hooks library.
-- Calling `fetch` or `axios` for the API: it bypasses the shared token refresh and can log the user out.
+- Calling `fetch`, or an HTTP library, for the API: it bypasses the shared token refresh and can log the user out.
 - Changing `main.tsx` for a feature, or importing generated code in `packages`.
-- Trusting the generated type of a proto `bytes` or `Struct` field; `AGENTS.md` lists where the types are wrong.
+- Trusting the generated type of a proto `bytes` field; `AGENTS.md` says where it is wrong and how to correct it.
