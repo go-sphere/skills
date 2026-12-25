@@ -39,12 +39,13 @@ Entity types are `Entpb<Entity>` in the generated file; re-export the ones a pag
 
 | Need | Use |
 |---|---|
-| List | `useQuery` returning `{ rows, total }`, passed to `DataTable` with `usePagination` |
+| List | `usePagedList(["<name>"], load)`, spread into `DataTable` |
 | Empty list | `EmptyState` with an icon, a title and the create button, passed as `empty` to `DataTable` |
-| Page number | `usePagination`: from 1 in the URL, from 0 in `page`, which goes to the API as it is |
+| Page number | `usePagedList` hands `page` and `page_size` to `load` as the API wants them |
 | One record | A page at `/<name>/:id` with `BackLink`, `QueryView`, and a `Panel` with `Facts` |
 | Create and edit | Pages at `/<name>/new` and `/<name>/:id/edit` around one uncontrolled form in `FormCard`; `QueryView fresh` for the edit page |
-| Way back to the list | `useListPath`, handed on as `state={{ list }}`; it keeps the page number |
+| Way back to the list | `BackLink`, and `navigate(listPath("/<name>"))` after a deletion; both keep the page number |
+| Unsaved changes | `FormCard` asks by itself; pass it `saving` and navigate inside `onSuccess` |
 | Mutation | `useMutation`, then `invalidateQueries`. Its error becomes a toast by itself |
 | Destructive action | `ConfirmButton` |
 | Numbers and charts | `StatStrip`, `Panel` and `BarChart`, as in `features/overview` |
@@ -65,7 +66,8 @@ Add one entry to `pages` in `routes.tsx` with `path`, `title`, `group`, `icon`, 
 ## Anti-patterns
 
 - Adding a state, form, validation, table or chart library.
-- A detail or a form in a dialog. Only `ConfirmButton` opens one.
+- A detail or a form in a dialog. Dialogs only ask for a confirmation.
+- Changing the wiring in `main.tsx` for a feature. `createAdminApp` owns login, guards and routing.
 - Calling `fetch` for the API: it bypasses the shared token refresh and can log the user out.
 - Handling a mutation error with a second toast.
 - Trusting the generated type of a proto `bytes` or `Struct` field.
