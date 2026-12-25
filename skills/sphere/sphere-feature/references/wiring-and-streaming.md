@@ -3,7 +3,7 @@
 What to do around the method bodies: dependency injection, import and naming rules, finding
 existing code to reuse, and the server-streaming SSE template.
 
-## DI Injection (Silk / Wire)
+## DI Injection (Silk)
 
 Official Sphere layouts use [Silk](https://github.com/wireinject/silk) (a lightweight drop-in alternative to Wire) imported as `wire "github.com/wireinject/silk"`.
 

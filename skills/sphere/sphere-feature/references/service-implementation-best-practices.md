@@ -11,7 +11,7 @@ Reference for completing service implementations from generated interfaces. Load
 | Simple CRUD method | `implementation-templates.md` |
 | Append-only update | `implementation-templates.md` |
 | Complex logic extracted to a usecase | `implementation-templates.md`, then `wiring-and-streaming.md` |
-| Wire injection, imports, reuse lookups | `wiring-and-streaming.md` |
+| Silk injection, imports, reuse lookups | `wiring-and-streaming.md` |
 | Server-streaming SSE method | `wiring-and-streaming.md` |
 
 ---
@@ -43,5 +43,5 @@ func (s *Service) MethodName(ctx context.Context, req *v1.MethodRequest) (*v1.Me
 
 ---
 
-Method body templates live in `implementation-templates.md`. Wire injection, imports, reuse
+Method body templates live in `implementation-templates.md`. Silk injection, imports, reuse
 lookups, and the SSE template live in `wiring-and-streaming.md`.

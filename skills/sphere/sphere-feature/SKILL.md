@@ -56,7 +56,7 @@ Cross-layer.
 | [references/service-completion.md](references/service-completion.md) | When methods of a generated `*ServiceHTTPServer` interface must be created or completed — procedure, strategy table, and report additions |
 | [references/service-implementation-best-practices.md](references/service-implementation-best-practices.md) | Before editing a service file — interface assertion, file mapping, append-only procedure, stub template |
 | [references/implementation-templates.md](references/implementation-templates.md) | Writing a CRUD method, an append-only update, or a usecase split |
-| [references/wiring-and-streaming.md](references/wiring-and-streaming.md) | Silk/Wire DI injection, import and naming checks, reuse lookups, or a server-streaming method |
+| [references/wiring-and-streaming.md](references/wiring-and-streaming.md) | Silk DI injection, import and naming checks, reuse lookups, or a server-streaming method |
 | [references/change-checklist.md](references/change-checklist.md) | At step 8, to verify coverage before delivery |
 
 ## Rules

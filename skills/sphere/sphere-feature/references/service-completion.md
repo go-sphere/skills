@@ -35,11 +35,11 @@ Read [service-implementation-best-practices.md](service-implementation-best-prac
 | has a `send func(*Reply) error) error` signature | Server-streaming producer. Honor cancellation and every send error. This wins even when the name starts with `List`. |
 | is `Create*`, `Get*`, `List*`, `Update*`, or `Delete*` on a single entity | Simple CRUD, direct Ent through `s.db` with render helpers |
 | has logic you cannot infer | Compilable stub: `return nil, errors.New("not implemented: <Method>")`. A streaming stub returns only the error. |
-| spans entities, is reusable orchestration, or is a long flow | Split into `internal/biz/<domain>` plus wire DI |
+| spans entities, is reusable orchestration, or is a long flow | Split into `internal/biz/<domain>` plus Silk DI |
 
 Load the other references from `SKILL.md` as the work needs them:
 [implementation-templates.md](implementation-templates.md) for a CRUD method, an append-only update, or a usecase
-split, and [wiring-and-streaming.md](wiring-and-streaming.md) for wire injection, import and naming checks, reuse
+split, and [wiring-and-streaming.md](wiring-and-streaming.md) for Silk injection, import and naming checks, reuse
 lookups, or a server-streaming method.
 
 ## Rules
