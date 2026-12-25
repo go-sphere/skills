@@ -30,9 +30,9 @@ Choose the group when you register the generated service in `web.go`:
 
 ```go
 needAuthRoute := api.Group("/", authMiddleware)
-adminRoute := needAuthRoute.Group("/", auth.NewPermissionMiddleware[int64](dash.PermissionAdmin, w.acl))
+reportRoute := needAuthRoute.Group("/", auth.NewPermissionMiddleware[int64](dash.PermissionReports, w.acl))
 
-dashv1.RegisterReportServiceHTTPServer(adminRoute, w.service) // login and role
+dashv1.RegisterReportServiceHTTPServer(reportRoute, w.service) // login and permission
 sharedv1.RegisterTestServiceHTTPServer(needAuthRoute, w.sharedSvc) // login only
 ```
 
@@ -55,14 +55,16 @@ if err != nil {
   A service cannot see values stored with `ctx.Set`.
 - Use the ID type of the middleware (`int64` in the layouts). With another type every lookup fails.
 
-## Add a Role
+## Add a Permission or a Role
 
-1. Add the constant next to `PermissionAdmin` in the dash service package.
-2. Add it to `Permissions` in the same file, when the project has that function. Login and refresh report
-   from this list what the user may do, and the dashboard shows only that. `initDefaultRolesACL` gives each
-   entry a role of the same name; allow it to other roles there with `acl.Allow(role, resource)`. Names
-   match exactly.
-3. Create a group with `NewPermissionMiddleware[int64](resource, w.acl)` inside `needAuthRoute`.
+1. Add the constant next to the other `Permission…` constants in the dash service package. The layouts have
+   one per management service.
+2. Add it to `Permissions` in the same file: login and refresh report from this list what the user may do, and
+   the dashboard shows only that. Then add it to the roles in `Roles` that should have it. A new role is an entry
+   there. In an older project without `Roles`, call `acl.Allow(role, permission)` in `initDefaultRolesACL`.
+   Names match exactly.
+3. Create a group with `NewPermissionMiddleware[int64](permission, w.acl)` inside `needAuthRoute`. What
+   everyone may do with their own data, such as `AccountService`, goes into `needAuthRoute` itself.
 4. Store the role on the account. Roles are copied into the access token, so a removed role still works
    until that token expires. The dashboard refresh reads the roles again. The API login has no refresh, so
    its token keeps the old roles for its whole life.

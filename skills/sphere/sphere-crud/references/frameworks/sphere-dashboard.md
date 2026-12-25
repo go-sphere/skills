@@ -1,6 +1,6 @@
 # Framework Pack: sphere-dashboard (React + TanStack Query workspace)
 
-For projects made from the `sphere-dashboard` template. Its root `AGENTS.md` is the authority: it travels with the code, so it describes the parts this project really has. **Read it in full before generating.** This pack only maps the skill's steps onto it and repeats none of its lists. See [Discovery Wins Over Packs](../conventions-discovery.md#discovery-wins-over-packs).
+For projects made from the `sphere-dashboard` template. Its root `AGENTS.md` is the authority: it travels with the code, so it describes the parts this project really has. **Read it in full before generating.** When the project has `.agents/skills/add-page/SKILL.md`, follow that for the order of the work and its checks. This pack only maps the skill's steps onto `AGENTS.md` and repeats none of its lists. See [Discovery Wins Over Packs](../conventions-discovery.md#discovery-wins-over-packs).
 
 ## Table of Contents
 - [Detection Signals](#detection-signals)
@@ -19,7 +19,7 @@ A pnpm workspace with `apps/*` and `packages/{client,ui,admin}`, packages named 
 apps/dash/src/api/generated.ts            # the generated client, not src/api/swagger/Api.ts
 apps/dash/src/api/index.ts                # api, and the entity types that pages use
 apps/dash/src/features/<name>/<name>.tsx  # a createCrud, or <Name>Page.tsx files by hand
-apps/dash/src/routes.tsx                  # one entry makes route, menu and permission check
+apps/dash/src/routes.tsx                  # one entry makes route, menu and permission check; folders hold several
 apps/dash/src/acl.ts                      # the permissions a page can ask for
 ```
 
@@ -35,7 +35,7 @@ Generated pages go in `apps/dash`, never in `packages`, which the project replac
 | `pageMode` crud | `createCrud` and `crudPages`. By hand when `AGENTS.md` says so, or when `packages/admin` has no `createCrud` yet |
 | `pageMode` dashboard | `StatStrip`, `Panel` and `BarChart`, as in `features/overview` |
 | Action endpoints | `rowActions` of `createCrud`, or `RowActions` and `ConfirmButton` |
-| Permission | One that exists in `acl.ts`, or `null` for every logged-in user. A new one needs `Permissions` and `initDefaultRolesACL` in the backend too. In an older project `acl.ts` maps roles to permissions |
+| Permission | One that exists in `acl.ts`, or `null` for every logged-in user. A new one needs `Permissions`, `Roles` and a route group in the backend too. In an older project `acl.ts` maps roles to permissions |
 
 Write UI text in the language of the existing pages. `locale` in `main.tsx` sets that of `packages`; without it, it is English.
 
