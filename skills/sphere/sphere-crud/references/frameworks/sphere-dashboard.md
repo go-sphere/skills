@@ -41,17 +41,29 @@ Entity types are `Entpb<Entity>` in the generated file; re-export the ones a pag
 |---|---|
 | List | `usePagedList(["<name>"], load)`, spread into `DataTable` |
 | Empty list | `EmptyState` with an icon, a title and the create button, passed as `empty` to `DataTable` |
+| Search, filters, dates | `useFilters` with `SearchFilter`, `SelectFilter`, `DateRangeFilter` in `toolbar`; only for parameters the API has |
+| Sorting | `useSort`, and `sortBy` on the columns the API can sort by |
+| Enum value | One `StatusMap`, shown by `StatusBadge` and turned into options by `statusOptions` |
+| Row actions | `RowActions`; `IconButton` for one or two that are used often |
+| Bulk actions | `bulkActions` and `selectable` on `DataTable` |
+| Boolean in a row | `SaveSwitch` |
+| Export | `loadAllPages` and `downloadCsv` |
 | Page number | `usePagedList` hands `page` and `page_size` to `load` as the API wants them |
 | One record | A page at `/<name>/:id` with `BackLink`, `QueryView`, and a `Panel` with `Facts` |
-| Create and edit | Pages at `/<name>/new` and `/<name>/:id/edit` around one uncontrolled form in `FormCard`; `QueryView fresh` for the edit page |
+| Create and edit | Pages at `/<name>/new` and `/<name>/:id/edit` around one form: a Zod schema, `useAdminForm`, `FormCard`, and `<form.AppField>` with a ready-made field; `QueryView fresh` for the edit page |
+| Choice from another list | `ComboboxField` with `loadOptions` |
+| Action that needs a reason | `FormDialog` |
+| Long record page | `PageTabs` |
 | Way back to the list | `BackLink`, and `navigate(listPath("/<name>"))` after a deletion; both keep the page number |
-| Unsaved changes | `FormCard` asks by itself; pass it `saving` and navigate inside `onSuccess` |
+| Unsaved changes | `FormCard` asks by itself; navigate inside `onSave` |
 | Mutation | `useMutation`, then `invalidateQueries`. Its error becomes a toast by itself |
 | Destructive action | `ConfirmButton` |
 | Numbers and charts | `StatStrip`, `Panel` and `BarChart`, as in `features/overview` |
 | Filter with a few choices | `Segmented` |
-| Timestamps | `formatTime` |
+| Timestamps | `formatTime`, or `TimeAgo` in a list |
 | Stream | `readSSE`, as in `features/logs` |
+
+`features/examples` uses all of these with pretend data; copy from it. The "Ready-made parts" section of `AGENTS.md` lists the fields with their value types.
 
 Load the record by id on its page instead of passing the row along: the page can be opened by its address. UI text is English unless the project has changed it.
 
@@ -65,8 +77,10 @@ Add one entry to `pages` in `routes.tsx` with `path`, `title`, `group`, `icon`, 
 
 ## Anti-patterns
 
-- Adding a state, form, validation, table or chart library.
-- A detail or a form in a dialog. Dialogs only ask for a confirmation.
+- Writing an input, a filter or a menu by hand when `@sphere/admin` has one.
+- Adding another state, form, validation, table or chart library.
+- A detail or a form of a record in a dialog. Dialogs ask for a confirmation or one to three answers.
+- A filter or a sortable column that the API has no parameter for.
 - Changing the wiring in `main.tsx` for a feature. `createAdminApp` owns login, guards and routing.
 - Calling `fetch` for the API: it bypasses the shared token refresh and can log the user out.
 - Handling a mutation error with a second toast.
