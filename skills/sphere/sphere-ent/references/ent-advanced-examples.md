@@ -4,6 +4,10 @@ Examples for the shapes that need a stated reason before use: typed JSON fields,
 extension entities, staged field deprecation, and runtime-defined custom fields. Baseline entity,
 manual ID, and enum examples live in `ent-schema-examples.md`.
 
+`entproto` cannot derive a protobuf type from a Go struct or `json.RawMessage`, so these fields are
+annotated with `entproto.Skip()`. When the API must return one, define a message in a `.proto` file
+and use `entproto.MessageField(n, &pb.Extra{})` with that type as the Go type of the JSON field.
+
 ## Example 3: Typed JSON `extra` field
 
 For an entity whose brief lists a few stable sub-keys but flags the structure as volatile, use a typed JSON struct. The struct lives in the domain package, not in `internal/pkg/database/schema`.
@@ -29,7 +33,7 @@ import (
 field.JSON("extra", domainorder.Extra{}).
     Optional().
     Comment("Low-frequency, non-core extensions. Promote stable sub-keys to real columns.").
-    Annotations(entproto.Field(7)),
+    Annotations(entproto.Skip()),
 ```
 
 If the brief says "structure is unknown / passthrough", swap the struct for `json.RawMessage{}`. Do **not** use `field.Any` as the default.
@@ -44,7 +48,9 @@ When the design brief splits volatile module attributes into an extension entity
 // internal/pkg/database/schema/order.go
 func (Order) Edges() []ent.Edge {
     return []ent.Edge{
-        edge.To("extension", OrderExtension.Type).Unique(),
+        edge.To("extension", OrderExtension.Type).
+            Unique().
+            Annotations(entproto.Skip()),
     }
 }
 ```
@@ -63,10 +69,10 @@ func (OrderExtension) Fields() []ent.Field {
         field.Int64("order_id").Unique().Annotations(entproto.Field(2)),
         field.JSON("marketing", domainorder.MarketingExtra{}).
             Optional().
-            Annotations(entproto.Field(3)),
+            Annotations(entproto.Skip()),
         field.JSON("risk", domainorder.RiskExtra{}).
             Optional().
-            Annotations(entproto.Field(4)),
+            Annotations(entproto.Skip()),
     }
 }
 
@@ -76,7 +82,8 @@ func (OrderExtension) Edges() []ent.Edge {
             Ref("extension").
             Field("order_id").
             Unique().
-            Required(),
+            Required().
+            Annotations(entproto.Skip()),
     }
 }
 ```
@@ -134,7 +141,7 @@ func (CustomFieldDef) Fields() []ent.Field {
         field.JSON("options", json.RawMessage{}).
             Optional().
             Comment("Enum choices, validation rules, etc.").
-            Annotations(entproto.Field(8)),
+            Annotations(entproto.Skip()),
     }
 }
 
@@ -161,7 +168,7 @@ func (CustomFieldValue) Fields() []ent.Field {
         field.String("value").Optional().Annotations(entproto.Field(5)),
         field.JSON("json_value", json.RawMessage{}).
             Optional().
-            Annotations(entproto.Field(6)),
+            Annotations(entproto.Skip()),
     }
 }
 

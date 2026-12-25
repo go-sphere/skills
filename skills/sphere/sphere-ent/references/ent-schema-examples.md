@@ -6,11 +6,26 @@ Code examples with entproto annotations. Use these patterns when implementing En
 
 | Component | Required Pattern |
 |-----------|------------------|
+| Import | `entproto "github.com/go-sphere/entc-extensions/entproto/annotation"` |
 | Schema | `entproto.Message()` in `Annotations()` |
 | Primary Key | `field.Int64("id").Unique().Immutable().DefaultFunc(idgenerator.NextId).Annotations(entproto.Field(1))` |
 | Regular Field | `entproto.Field(n)` with sequential numbers |
 | Enum Field | `entproto.Field(n)` + `entproto.Enum(map[string]int32{...})` |
-| Enum Values | Start from `1` |
+| Enum Values | With an Ent `Default`, that value is `0`; without one, start from `1` |
+| Edge | `entproto.Skip()`, or `entproto.Field(n)` when the message must carry it |
+| Struct or raw JSON | `entproto.Skip()` |
+
+Schemas import the annotations from `entproto/annotation`. A project whose `go.mod` still requires
+`github.com/go-sphere/entc-extensions/entproto` has a version before v0.1.0: keep the import that
+its schemas use.
+
+What the generated message and converters do with a field (`entc-extensions` v0.1.0 and later):
+
+| Schema | Effect |
+|--------|--------|
+| `Sensitive()` | `entmap.ToProtoX` leaves the field empty. Put it on secrets, such as a password hash, and never on a field the API returns: it would be empty without an error |
+| `Comment(...)` | Written to `entpb.proto` and from there to the generated Go code and swagger. Write it for API readers, with no internal notes |
+| `field.UUID` | `string` in protobuf. `ToEntX` returns an error for an invalid value |
 
 ---
 
@@ -26,7 +41,7 @@ import (
     "entgo.io/ent/schema"
     "entgo.io/ent/schema/field"
     "entgo.io/ent/schema/index"
-    "github.com/go-sphere/entc-extensions/entproto"
+    entproto "github.com/go-sphere/entc-extensions/entproto/annotation"
     "github.com/go-sphere/sphere/utils/idgenerator"
 )
 
@@ -56,10 +71,10 @@ func (Order) Fields() []ent.Field {
             Annotations(
                 entproto.Field(4),
                 entproto.Enum(map[string]int32{
-                    "pending": 1,
-                    "paid": 2,
-                    "canceled": 3,
-                    "done": 4,
+                    "pending": 0, // the Ent default must be 0
+                    "paid": 1,
+                    "canceled": 2,
+                    "done": 3,
                 }),
             ),
         field.Int64("created_at").
@@ -99,24 +114,24 @@ field.String("id").
 
 ## Enum Mapping Rule
 
-Good:
+Generation fails when the numbers do not follow the Ent `Default`.
+
+Without a `Default`, start from `1`; `entproto` adds `<FIELD>_UNSPECIFIED = 0`:
 
 ```go
-entproto.Enum(map[string]int32{
-    "pending": 1,
-    "active": 2,
-    "done": 3,
-})
+field.Enum("kind").
+    Values("manual", "auto").
+    Annotations(
+        entproto.Field(7),
+        entproto.Enum(map[string]int32{
+            "manual": 1,
+            "auto": 2,
+        }),
+    ),
 ```
 
-Bad:
-
-```go
-entproto.Enum(map[string]int32{
-    "pending": 0,
-    "active": 1,
-})
-```
+With a `Default`, that value is `0`, as for `status` in Example 1. Adding or changing the default of
+an existing enum field renumbers its values, which breaks proto compatibility: report it first.
 
 ---
 

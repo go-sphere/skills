@@ -146,17 +146,19 @@ Every schema must include:
 
 - `entproto.Message()` in `Annotations()`
 - `entproto.Field(1)` on the primary key
-- Sequential `entproto.Field(n)` on all other fields
+- Sequential `entproto.Field(n)` on all other fields that the message carries
 - `entproto.Enum(map[string]int32{...})` on enum fields
+- `entproto.Skip()` on JSON fields with a struct or raw type, and on edges: the generated converters do not fill edges
 
-Enum values must start from `1`. `0` is reserved.
+With an Ent `Default`, that enum value must be `0`. Without one, values start from `1` and `0` is reserved.
 
 ## 9. Integration Checklist
 
 For each new or changed entity, review:
 
 - `cmd/tools/gen/entcrud/main.go` (`conf.NewEntity` in `conf.NewFilesConf`)
-- `WithIgnoreFields` for timestamps and sensitive fields
+- `WithIgnoreFields` for timestamps and fields that a request must not set
+- `WithCustomFieldConverter` for enum, `time.Time`, and UUID fields; generation lists the fields that need one. Use `entmap.ToEnt<Entity>_<Field>` for an enum
 - render mapping impact
 - DAO batch query helpers
 - service-layer usage of the new fields

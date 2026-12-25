@@ -83,7 +83,7 @@ Mark each item as handled by generation, requiring manual follow-up, or requirin
 
 1. `entproto.Message()` goes on every schema struct.
 2. `entproto.Field(n)` numbers are sequential and start with `ID` at `1`.
-3. `entproto.Enum(...)` values start at `1`, never `0` — `0` is the proto3 default.
+3. `entproto.Enum(...)` numbers follow the Ent `Default`: that value is `0`. Without a default, values start at `1` and `0` stays reserved.
 4. Preserve existing field numbers exactly when modifying a schema. Shifting them breaks proto compatibility.
 5. Flag a field-number conflict before writing. Never pick a number silently.
 6. Add no speculative indexes. Every index traces to an approved query pattern.
