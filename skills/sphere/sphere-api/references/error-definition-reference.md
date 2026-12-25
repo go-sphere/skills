@@ -1,44 +1,11 @@
 # Reference: Defining Proto Errors
 
 Local copy of https://go-sphere.github.io/docs/guides/error-handling/ (synced 2026-09-07).
-Covers installing `protoc-gen-sphere-errors`, declaring error enums in `.proto`, and the
-annotation options. Generated Go methods, runtime behavior, and the HTTP response shape live in
+Covers declaring error enums in `.proto` and the annotation options. Generated Go methods, runtime behavior, and the HTTP response shape live in
 `error-runtime-reference.md`.
 
 Where a generic example here conflicts with a scaffold convention or a rule in this skill,
 follow the skill.
-
-## Installation
-
-To install [`protoc-gen-sphere-errors`](https://github.com/go-sphere/protoc-gen-sphere-errors), use the following command:
-
-```bash
-go install github.com/go-sphere/protoc-gen-sphere-errors@latest
-```
-
-## Configuration with Buf
-
-Add the dependency to `buf.yaml`:
-
-```yaml
-version: v2
-deps:
-  - buf.build/go-sphere/errors
-```
-
-Then add the plugin to `buf.gen.yaml`. This tells `buf` how to execute the plugin and where to
-place the generated files.
-
-```yaml
-version: v2
-managed:
-  enabled: true
-plugins:
-  - local: protoc-gen-sphere-errors
-    out: api
-    opt:
-      - paths=source_relative
-```
 
 ## Defining Errors in `.proto`
 

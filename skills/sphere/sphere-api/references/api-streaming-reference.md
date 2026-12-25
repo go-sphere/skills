@@ -1,7 +1,7 @@
 # Reference: Server-Streaming (SSE) Responses
 
 Local copy of https://go-sphere.github.io/docs/guides/api-definitions/ (synced 2026-09-07).
-Covers server-streaming RPCs over SSE, the API definition best practices, and buf integration.
+Covers server-streaming RPCs over SSE.
 Unary binding rules live in `api-binding-basics-reference.md`.
 
 Where a generic example here conflicts with a scaffold convention or a rule in this skill,
@@ -32,63 +32,7 @@ Only server-streaming is supported by the HTTP generator. Client-streaming and
 bidirectional RPCs are skipped with a warning. Do not use `response_body` on a
 stream: the generator warns and sends each whole reply message.
 
-## Best Practices
+## Contract Checks
 
-1. **Use meaningful field names**: Field names become tag values, so use clear, descriptive names
-2. **Choose appropriate binding locations**:
-   - `BINDING_LOCATION_URI`: For resource identifiers in the path
-   - `BINDING_LOCATION_QUERY`: For optional filters and pagination
-   - `BINDING_LOCATION_JSON`: For complex data structures and create/update operations
-3. **Be consistent with HTTP method semantics**:
-   - GET: Retrieve data (no body, use query params for filters)
-   - POST: Create new resources (use body for data)
-   - PUT: Replace entire resources (use body for new data)
-   - PATCH: Partial updates (use body for changes)
-   - DELETE: Remove resources (no body, use path params for ID)
-
-4. **Avoid overly broad wildcards** in paths to prevent ambiguous routing
-5. **Prefer explicit body field** (`body: "fieldName"`) when payloads are nested
-6. **Never use a real `oneof` in an HTTP request message**: a real `oneof` anywhere in the request tree (top-level or nested) fails `protoc-gen-sphere` generation. Use proto3 `optional` fields instead, and avoid `oneof` in response messages because JSON codecs handle it awkwardly on the wire.
-7. **Bind only scalar and enum fields to `QUERY`, `URI`, or `HEADER`**: maps, `bytes`, and message types — including `Timestamp`, `Duration`, and `wrapperspb.*Value` well-known types (WKTs) — fail `protoc-gen-sphere` generation when bound to `QUERY`, `URI`, or `HEADER` (use scalar fields or a JSON body instead).
-8. **Never combine `body:` with `BINDING_LOCATION_FORM` fields.** Form parameters make the method body-less; declaring a body warns and fails under `fail_on_warn`. Split into two RPCs if you need both.
-9. **Use only server response streams for SSE**. Model uploads and bidirectional conversations as unary HTTP operations, WebSockets, or a separate transport.
-10. **Treat stream termination as part of the contract**. Clients should understand `done`, `error`, and an interrupted connection without either terminal event.
-
-
-## Integration with buf
-
-Add the required dependencies to your `buf.yaml`:
-
-```yaml
-version: v2
-deps:
-  - buf.build/googleapis/googleapis
-  - buf.build/go-sphere/binding
-```
-
-Configure HTTP generation in `buf.gen.yaml`:
-
-```yaml
-version: v2
-managed:
-  enabled: true
-plugins:
-  - local: protoc-gen-sphere
-    out: api
-    opt:
-      - paths=source_relative
-```
-
-Run `protoc-gen-sphere-binding` from a second template after `protoc-gen-go` has written the structs. Official templates use `buf.binding.yaml`:
-
-```yaml
-version: v2
-managed:
-  enabled: true
-plugins:
-  - local: protoc-gen-sphere-binding
-    out: api
-    opt:
-      - paths=source_relative
-      - out=api
-```
+1. Give the client a rule for each way a stream ends: `done`, `error`, and a broken connection without either.
+2. Use server streams only. Model uploads and two-way conversations as unary calls or another transport.

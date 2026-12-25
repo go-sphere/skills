@@ -1,7 +1,7 @@
-# Wiring, Imports, Reuse, and Streaming
+# Wiring, Reuse, and Streaming
 
-What to do around the method bodies: dependency injection, import and naming rules, finding
-existing code to reuse, and the server-streaming SSE template.
+What to do around the method bodies: dependency injection, finding existing code to reuse, and the
+server-streaming SSE template.
 
 ## DI Injection (Silk)
 
@@ -25,15 +25,6 @@ func NewService(db *dao.Dao, usecaseUC *usecase.Usecase) *Service {
     return &Service{db: db, usecaseUC: usecaseUC}
 }
 ```
-
----
-
-## Import & Naming
-
-- File: `XxxService` → `xxx.go` (snake_case)
-- Receiver: `(s *Service)`
-- Signatures: match interface exactly
-- Imports: `context`, `errors`, `conv`, `entbind`, generated API package only
 
 ---
 

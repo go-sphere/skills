@@ -136,7 +136,9 @@ from its skill's Reference Map.
 
 ## Contributing
 
-Issues and pull requests are welcome. Run `bash tests/run-tests.sh` before opening a
+Issues and pull requests are welcome. [evals/](evals/README.md) holds real tasks for checking a changed skill. With
+the layout checkouts next to this repository, the tests also check that the Make targets and paths named
+in the sphere skills exist. Run `bash tests/run-tests.sh` before opening a
 pull request.
 
 ## License

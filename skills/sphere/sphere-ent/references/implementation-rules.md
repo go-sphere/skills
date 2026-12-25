@@ -163,22 +163,24 @@ For each new or changed entity, review:
 
 ## 10. Migration Policy
 
-Generated `ent` code can auto-migrate via `client.Schema.Create(ctx)`. That is fine for local dev and integration tests. It is not fine for production.
+First find out how the project migrates: read `internal/pkg/database/client/client.go`, then look for a migration command (`cmd/migrate`), SQL files, or an Atlas config. Use what is there.
 
-Production migrations are versioned: each schema change produces a reviewable SQL file (Atlas, Bytebase, Flyway, or the project's equivalent). The usual loop is:
+The official Ent layouts call `client.Schema.Create` at startup and ship no migration tool. By default that call only adds:
 
-```
-edit internal/pkg/database/schema/*.go
-↓ make gen/db && make gen/proto
-↓ generate migration diff (atlas migrate diff / equivalent)
-↓ review the SQL
-↓ apply in staging
-↓ apply in prod (online-DDL tool for large hot tables)
-```
+| Change | Startup migration |
+|--------|-------------------|
+| New table, column, or index | Applied |
+| Removed field or entity | Old column or table stays in the database |
+| Renamed field | Adds a new empty column; the old one keeps the data |
+| Backfill or recalculated values | Not done |
+
+Check the `AutoMigrateDrop` option in the same file. When it is on, startup also drops removed columns and indexes, so a renamed field loses its data. Do not turn it on to clean up a schema.
+
+To rename a field without touching the data, keep the old column: `field.String("display_name").StorageKey("nickname")`. Offer this first.
+
+Any other change in the last three rows needs an explicit migration. When the project has a mechanism, add one there and make it safe to run twice. When it has none, describe the needed steps and ask the user how to run them. Always tell the user which command they must run on the server.
 
 When the change touches a high-traffic table, surface whether the operation can use `ALGORITHM=INSTANT` or needs `gh-ost` / `pt-online-schema-change`. That's a decision the user must make before the migration is applied — never assume "it'll be fine".
-
-If the project still relies on `client.Schema.Create` in production code paths, flag it as a follow-up risk in the handoff message; do not silently leave it.
 
 ## 11. Required Commands
 
@@ -190,4 +192,4 @@ make gen/proto
 go test ./...
 ```
 
-Add the project's migration-diff command (e.g. `atlas migrate diff`) when the change is destined for a production database.
+Add the project's own migration command when it has one and section 10 says the change needs it.

@@ -4,29 +4,9 @@
 
 Provide strict, execution-time gates to validate contracts after drafting proto definitions.
 
-## Scope
-
-Use this checklist with:
-
-- [repo-proto-conventions-reference.md](repo-proto-conventions-reference.md)
-- [router-conflict-reference.md](router-conflict-reference.md)
-- [api-binding-basics-reference.md](api-binding-basics-reference.md)
-- [api-binding-advanced-reference.md](api-binding-advanced-reference.md)
-- [api-streaming-reference.md](api-streaming-reference.md)
-- [error-definition-reference.md](error-definition-reference.md)
-- [error-runtime-reference.md](error-runtime-reference.md)
-- [protocol-and-codegen-reference.md](protocol-and-codegen-reference.md)
-- [proto-packages-and-runtime-reference.md](proto-packages-and-runtime-reference.md)
-
 ## When To Load
 
 Load this reference at final validation time after drafting contracts. Use it as the release gate, not as an initial brainstorming checklist.
-
-## Table of Contents
-
-- [Required Checks](#required-checks)
-- [Pass/Fail Semantics](#passfail-semantics)
-- [Mandatory Confirmation](#mandatory-confirmation)
 
 ## Required Checks
 
@@ -95,7 +75,7 @@ Load this reference at final validation time after drafting contracts. Use it as
 - [ ] Use shared proto errors only for cross-service/common errors.
 - [ ] If file mode is `service proto`, include `*_UNSPECIFIED = 0`.
 - [ ] If file mode is `service proto`, set enum `default_status`.
-- [ ] If file mode is `service proto`, set per-value `status/reason/message` for key business errors.
+- [ ] If file mode is `service proto`, set per-value `status` and `message` for key business errors; add `reason` only when clients branch on it.
 - [ ] If file mode is `service proto`, document runtime error composition (`Join`, `JoinWithMessage`).
 
 ### H. Package, Runtime, and Codegen (Required)
@@ -109,13 +89,13 @@ Load this reference at final validation time after drafting contracts. Use it as
 
 - [ ] Package declaration reads `package {name}.v1;` — `dash.v1` for generic surfaces, `{module}.v1` for a domain (`user.v1`, `order.v1`, `article.v1`).
 - [ ] ID fields are `int64`, not `string`.
-- [ ] Timestamps are `google.protobuf.Timestamp`.
+- [ ] Times are `int64` Unix seconds, like the entities of the official layouts. The JSON codec sends a `google.protobuf.Timestamp` as `{"seconds": 5}` and rejects date strings.
 - [ ] List requests use `page` and `page_size`; list replies carry `total_size` and `total_page`.
 - [ ] Every required field carries a `(buf.validate.field)` constraint.
 - [ ] String fields that must be non-empty declare `min_len` or `min_bytes`.
 - [ ] Bounded numeric fields declare `gte` and `lte`.
-- [ ] Every service proto declares a service-local error enum named after the service (`ArticleError`, `OrderError`, `AuthError`) with at least `NOT_FOUND` and `INVALID_PARAMETER`.
-- [ ] Every RPC path follows REST conventions, with path parameters for identifiers.
+- [ ] A service-local error enum is named after the service (`ArticleError`, `OrderError`, `AuthError`) and holds only errors the service returns.
+- [ ] Every RPC path follows the style of its neighbours. In the official layouts that is action style: `GET /api/<resource>/list`, `GET .../detail/{id}`, `POST .../create`, `POST .../update`, `DELETE .../delete/{id}`. Do not mix in `PUT` or `PATCH`.
 
 ### J. Final QA (Required)
 

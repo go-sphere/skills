@@ -30,7 +30,7 @@ Three kinds of task input are supported:
 
 ## Steps
 
-Track these with TodoWrite. Create one task per step and close it before starting the next.
+Track the steps with the session's task list tool when it has one.
 
 1. Confirm module, file mode, and message strategy with the user.
 2. Classify each target file: `service proto` (contains a `service`) or `message-only proto` (messages and enums only).
@@ -55,8 +55,7 @@ Load the smallest set that supports the decision in front of you. Never load eve
 | [references/router-conflict-reference.md](references/router-conflict-reference.md) | Adding service routes, path templates, or checking backend portability |
 | [references/error-definition-reference.md](references/error-definition-reference.md) | Declaring error enums and `sphere.errors` annotations |
 | [references/error-runtime-reference.md](references/error-runtime-reference.md) | Reasoning about runtime error behavior, composition, or the JSON error response |
-| [references/protocol-and-codegen-reference.md](references/protocol-and-codegen-reference.md) | Questions about the codegen pipeline |
-| [references/proto-packages-and-runtime-reference.md](references/proto-packages-and-runtime-reference.md) | Questions about package layout or runtime assumptions |
+| [references/codegen-and-runtime-reference.md](references/codegen-and-runtime-reference.md) | Choosing an import, placing a new proto file, or checking what a generator produces or a client receives |
 | [references/go-sphere-api-definitions-checklist.md](references/go-sphere-api-definitions-checklist.md) | Always, at step 8 — the release gate |
 | [references/proto-output-condensed-template.md](references/proto-output-condensed-template.md) | Final formatting of straightforward CRUD work |
 | [references/proto-output-full-template.md](references/proto-output-full-template.md) | Final formatting of custom logic, multiple services, or complex routing |

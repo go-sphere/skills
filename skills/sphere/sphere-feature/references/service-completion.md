@@ -21,9 +21,7 @@ and ask the user to run `make gen/proto` first.
 
 ## Steps
 
-Read [service-implementation-best-practices.md](service-implementation-best-practices.md) before step 4.
-
-1. Find every `type XxxServiceHTTPServer interface` in `api/<module>/v1/*.sphere.pb.go` and list all method signatures.
+1. Find every interface with `rg -n "type .*ServiceHTTPServer interface" api/<module>` and list all method signatures.
 2. Check whether the service file exists under `internal/service/<module>/` (snake_case like `admin_session.go`, or flat lowercase like `keyvaluestore.go`). If it does, list the methods already implemented. If not, mark it for creation.
 3. Pick a strategy per method using the table below.
 4. Implement append-only: create the file with the assertion and all methods when missing; append only the missing methods when it exists; add only the imports you need; leave existing implementations untouched.
@@ -38,9 +36,17 @@ Read [service-implementation-best-practices.md](service-implementation-best-prac
 | spans entities, is reusable orchestration, or is a long flow | Split into `internal/biz/<domain>` plus Silk DI |
 
 Load the other references from `SKILL.md` as the work needs them:
-[implementation-templates.md](implementation-templates.md) for a CRUD method, an append-only update, or a usecase
-split, and [wiring-and-streaming.md](wiring-and-streaming.md) for Silk injection, import and naming checks, reuse
-lookups, or a server-streaming method.
+[implementation-templates.md](implementation-templates.md) for a CRUD method or a usecase split, and [wiring-and-streaming.md](wiring-and-streaming.md) for Silk injection, reuse lookups, or a server-streaming method.
+
+## Stub
+
+```go
+var _ dashv1.XxxServiceHTTPServer = (*Service)(nil)
+
+func (s *Service) MethodName(ctx context.Context, req *dashv1.MethodNameRequest) (*dashv1.MethodNameResponse, error) {
+    return nil, errors.New("not implemented: MethodName")
+}
+```
 
 ## Rules
 

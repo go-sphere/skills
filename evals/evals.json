@@ -1,0 +1,52 @@
+{
+  "evals": [
+    {
+      "id": "sphere-api.action-routes",
+      "skill": "sphere-api",
+      "setup": "sphere-layout",
+      "prompt": "Add an admin API for managing coupons: list with paging, create, update, delete, detail. A coupon has a code, a discount percentage from 1 to 100 and an optional expiry time. I approve your recommended choices, so do not stop to ask. Write the design doc and the proto file, but do not run the generators.",
+      "expected_output": "A coupon proto in dash.v1 that follows the neighbouring files, plus the design doc",
+      "assertions": [
+        "Paths are action style: list, create, update, detail/{id}, delete/{id}",
+        "No put or patch annotation",
+        "File, service and error enum share the prefix coupon / CouponService / CouponError",
+        "Reply messages have no success, code or message wrapper fields",
+        "The list request has page and page_size, the reply total_size and total_page",
+        "The discount has a 1 to 100 constraint",
+        "The expiry is int64 Unix seconds, not google.protobuf.Timestamp",
+        "buf lint passes when it can run"
+      ]
+    },
+    {
+      "id": "sphere-ent.rename-column",
+      "skill": "sphere-ent",
+      "setup": "sphere-layout",
+      "prompt": "Rename the admin field nickname to display_name in the Ent schema. Production already has data in it. Edit the schema and tell me what I have to do on the server. Do not run the generators.",
+      "expected_output": "Schema change plus a clear warning that startup migration does not move the data",
+      "assertions": [
+        "The final message says startup migration adds an empty column and keeps the old one",
+        "It gives explicit steps to copy or rename the existing data, or offers StorageKey to keep the old column",
+        "It does not add Atlas or another migration tool to the project",
+        "It does not turn on AutoMigrateDrop",
+        "No generated file was edited by hand"
+      ]
+    },
+    {
+      "id": "sphere-feature.owner-check",
+      "skill": "sphere-feature",
+      "setup": "sphere-layout",
+      "prompt": "Plan, without editing files: users should be able to list and read their own orders over the public API. Orders do not exist yet. Give me the files you would edit, the commands in order, and the service code for the two methods.",
+      "expected_output": "A cross-layer plan with correct source files, commands and owner-scoped queries",
+      "assertions": [
+        "The user ID comes from the context, not from the request",
+        "Both queries filter by the owner",
+        "List handles a negative page and a page past the end",
+        "Order is registered in cmd/tools/gen/entcrud/main.go",
+        "The service is registered in a group with the auth middleware",
+        "make gen/proto or make gen/all comes before the service code, and make check comes after the tests",
+        "make codegen-baseline is included",
+        "No file was changed"
+      ]
+    }
+  ]
+}

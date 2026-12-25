@@ -18,7 +18,7 @@ Thoroughly interview the user about every aspect of their task until reaching a 
 3. **Bring Recommendations**:
    - For every question, always provide a clear recommended option (marked with `(Recommended)`) and explain the trade-offs concisely.
 4. **Native Interactive Tool First**:
-   - Prefer calling the runtime's native interactive prompt/selection tool (`AskFollowupQuestion` in Claude Code, `ask_question` in Antigravity, etc.).
+   - Prefer calling the runtime's native interactive prompt/selection tool (`AskUserQuestion` in Claude Code, `ask_question` in Antigravity, etc.).
    - Fall back to clean Markdown numbered choices only when running in a bare CLI environment without interactive tool capabilities.
 5. **Top-Down Decision Tree**:
    - Resolve decisions in order: System Boundaries -> Architecture & Data Flow -> Storage & Schema -> API Contracts -> Edge Cases.
@@ -27,7 +27,7 @@ Thoroughly interview the user about every aspect of their task until reaching a 
 
 | Platform / Runtime | Native Tool / Mechanism | Invocation Specification |
 | :--- | :--- | :--- |
-| **Claude Code** | `AskFollowupQuestion` | Pass `question` and `options` array. Place the recommended option first with `(Recommended)`. |
+| **Claude Code** | `AskUserQuestion` | Pass a `questions` array with one entry: `question`, a short `header`, `multiSelect`, and 2-4 `options`, each with `label` and `description`. Place the recommended option first with `(Recommended)`. |
 | **Antigravity / Gemini** | `ask_question` | Pass `questions` array containing `question`, `options`, and `is_multi_select`. |
 | **OpenAI / Codex / Cursor** | Native user prompt tool (or Markdown fallback) | Dynamically detect and invoke available user-prompt tools (e.g., `ask_user`, `request_user_input`). If none exist, output numbered Markdown options and stop generating to wait for input. |
 

@@ -50,19 +50,18 @@ Cross-layer.
 | Read | When |
 |------|------|
 | [references/layout-contract-and-ownership.md](references/layout-contract-and-ownership.md) | Always, at step 2 — identify the layout variant and classify every path |
-| [references/workflow-matrix.md](references/workflow-matrix.md) | Always, at step 4 — preflight checks, execution sequence, delivery gate |
+| [references/workflow-matrix.md](references/workflow-matrix.md) | Always, at step 4 — execution sequence and Make commands |
 | [references/source-of-truth-and-generated-boundaries.md](references/source-of-truth-and-generated-boundaries.md) | Before the first edit, to separate what you edit from what you regenerate |
-| [references/commands-and-codegen.md](references/commands-and-codegen.md) | Before running a generation command, picking a reuse package, or touching an HTTP handler |
-| [references/service-completion.md](references/service-completion.md) | When methods of a generated `*ServiceHTTPServer` interface must be created or completed — procedure, strategy table, and report additions |
-| [references/service-implementation-best-practices.md](references/service-implementation-best-practices.md) | Before editing a service file — interface assertion, file mapping, append-only procedure, stub template |
-| [references/implementation-templates.md](references/implementation-templates.md) | Writing a CRUD method, an append-only update, or a usecase split |
-| [references/wiring-and-streaming.md](references/wiring-and-streaming.md) | Silk DI injection, import and naming checks, reuse lookups, or a server-streaming method |
+| [references/codegen-and-reuse.md](references/codegen-and-reuse.md) | At step 3, or when touching an HTTP handler or a generator plugin |
+| [references/service-completion.md](references/service-completion.md) | When methods of a generated `*ServiceHTTPServer` interface must be created or completed — procedure, strategy table, stub, and report additions |
+| [references/implementation-templates.md](references/implementation-templates.md) | Writing a CRUD method or a usecase split |
+| [references/wiring-and-streaming.md](references/wiring-and-streaming.md) | Silk DI injection, reuse lookups, or a server-streaming method |
 | [references/authentication.md](references/authentication.md) | The change adds a protected route, a role, a login method, or reads the current user |
-| [references/change-checklist.md](references/change-checklist.md) | At step 8, to verify coverage before delivery |
+| [references/change-checklist.md](references/change-checklist.md) | Always, before step 8 |
 
 ## Rules
 
-1. Edit source-of-truth files only. Never patch generated files — the next `make gen` overwrites them.
+1. Edit source-of-truth files only. Never patch generated files — the next `make gen/all` overwrites them.
 2. Run `make gen/proto` after any proto or schema change, or generated code goes stale.
 3. Run `make gen/docs` when the HTTP contract changes, or the API docs drift.
 4. Run `make gen/wire` when DI signatures change (runs Silk, a lightweight Wire alternative), or DI generation fails and the runtime panics.

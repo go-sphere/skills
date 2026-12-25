@@ -1,7 +1,7 @@
 # Method Body Templates
 
-Templates for the common method shapes. Interface assertion, file mapping, and the compilable
-stub live in `service-implementation-best-practices.md`.
+Templates for the common method shapes. The interface assertion, file mapping, append-only rule, and
+stub are in [service-completion.md](service-completion.md).
 
 ## Simple CRUD Template
 
@@ -33,6 +33,14 @@ func (s *Service) ListXxx(ctx context.Context, req *v1.ListXxxRequest) (*v1.List
         return nil, err
     }
     totalPage, pageSize := conv.Page(count, int(req.PageSize))
+    // Pages start at 0. Without this check a negative page becomes a negative SQL offset.
+    if req.Page < 0 || req.Page >= int64(totalPage) {
+        return &v1.ListXxxResponse{
+            XxxList:   []*entpb.Xxx{},
+            TotalSize: int64(count),
+            TotalPage: int64(totalPage),
+        }, nil
+    }
     rows, err := query.Clone().Limit(pageSize).Order(xxx.ByID(sql.OrderDesc())).Offset(pageSize * int(req.Page)).All(ctx)
     if err != nil {
         return nil, err
@@ -66,17 +74,6 @@ func (s *Service) DeleteXxx(ctx context.Context, req *v1.DeleteXxxRequest) (*v1.
 
 ---
 
-## Append-Only Update
-
-**Never rewrite existing files.** Only append missing methods.
-
-1. Read interface signatures from `api/<module>/v1/*.sphere.pb.go`
-2. Check existing methods in `internal/service/<module>/xxx.go`
-3. Append only missing methods + assertion + required imports
-4. Classify each method by its generated signature before choosing a template; a server stream returns `error` and receives `send func(*Reply) error`.
-
----
-
 ## Complex Logic → Usecase
 
 For cross-entity transactions or complex flows:
@@ -96,6 +93,18 @@ func (u *Usecase) RunComplexFlow(ctx context.Context, userID int64) error {
     return nil
 }
 ```
+
+Writes that must succeed together go in one `dao.WithTx` (Ent layouts):
+
+```go
+order, err := dao.WithTx(ctx, s.db.Client, func(ctx context.Context, client *ent.Client) (*ent.Order, error) {
+    // use client here, never s.db: s.db is outside the transaction and can block on it
+})
+```
+
+Keep file uploads, HTTP calls, and queue messages out of the callback. They hold the transaction open,
+and a rollback does not undo them. Upload before it, and delete the file when it fails. Send messages
+after it returns without an error.
 
 Service uses usecase:
 ```go

@@ -23,7 +23,7 @@ ambiguous, stop and use `interview-me` to settle the data model first.
 
 ## Steps
 
-Track these with TodoWrite, one task per step.
+Track the steps with the session's task list tool when it has one.
 
 1. Read the approved design. Extract confirmed entities and purposes, the field list with types, nullability, defaults, and mutability, relation shapes, the index plan with its query patterns, and any open questions the design still marks.
 2. Identify affected files: which schema files change, which are new.
@@ -45,7 +45,7 @@ Scale it to the work — brief for one entity with a few fields. Include:
 - **JSON field plan** — per approved JSON field: the canonical name (`extra`, `metadata`, `settings`, `payload`, `attrs`), typed struct or `json.RawMessage`, and the domain package that will hold the struct.
 - **Deprecation plan** — per deprecated field: which stage to implement now, and which proto field number stays reserved.
 - **Integration scope** — which bind, render, or service files need manual follow-up.
-- **Migration plan** — the versioned migration command to run after `make gen/db` (and `make gen/proto`), and whether any large-table change needs online DDL.
+- **Migration plan** — how this project migrates data (see section 10 of the implementation rules), what the startup migration will not do, and whether any large-table change needs online DDL.
 - **Assumptions** — every design gap you filled with a default.
 
 Then ask: "Does this plan look right before I start writing?"
@@ -87,7 +87,7 @@ Mark each item as handled by generation, requiring manual follow-up, or requirin
 4. Preserve existing field numbers exactly when modifying a schema. Shifting them breaks proto compatibility.
 5. Flag a field-number conflict before writing. Never pick a number silently.
 6. Add no speculative indexes. Every index traces to an approved query pattern.
-7. If the project runs `client.Schema.Create(ctx)` against production in a startup path, flag it in the handoff. New columns ship as reviewed migrations, not application-side auto-migrate.
+7. Use the migration mechanism the project already has. Never introduce a migration tool it does not use. When a change drops or renames a column or table, or needs a backfill, say in the handoff that the startup migration does not cover it.
 
 ## Output
 
@@ -96,8 +96,7 @@ List the generation and verification commands in run order, adapted to the actua
 ```
 make gen/db
 make gen/proto
-# When the change is destined for a real database, generate a versioned migration:
-atlas migrate diff <name> --env local
+# Then the project's own migration command, when it has one and the change needs it
 go build ./...
 ```
 

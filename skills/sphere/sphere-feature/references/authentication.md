@@ -51,6 +51,8 @@ if err != nil {
 - Take the user ID from the context, never from a request field.
 - Filter by owner in the query (`Where(order.UserID(uid))`), or call `CheckAuthID(ctx, row.UserID)`
   after loading. A valid login does not prove that the row belongs to the caller.
+- Pass your own values from middleware with `ctx.SetContext(context.WithValue(ctx.Context(), key, value))`.
+  A service cannot see values stored with `ctx.Set`.
 - Use the ID type of the middleware (`int64` in the layouts). With another type every lookup fails.
 
 ## Add a Role
@@ -58,8 +60,11 @@ if err != nil {
 1. Add the constant next to `PermissionAdmin` in the dash service package.
 2. Allow it at startup, in `initDefaultRolesACL`: `acl.Allow(role, resource)`. Names match exactly.
 3. Create a group with `NewPermissionMiddleware[int64](resource, w.acl)` inside `needAuthRoute`.
-4. Store the role on the account. Roles are copied into the token at login, so a change takes effect
-   with the next token.
+4. Store the role on the account. Roles are copied into the access token, so a removed role still works
+   until that token expires. The dashboard refresh reads the roles again. The API login has no refresh, so
+   its token keeps the old roles for its whole life.
+5. When a removed role must stop working at once, check the account in the database on that route.
+   Revoking the session is not enough: it stops only the next refresh.
 
 Never call `Allow` while requests are served; it is not safe for concurrent use.
 

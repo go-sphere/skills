@@ -1,56 +1,12 @@
-# Workflow Matrix (go-sphere layouts)
+# Workflow Sequences and Commands
 
-Paths below use the standard layout. The simple layout has no Ent/schema layer
-and the bun layout uses Bun instead of Ent — confirm the variant via
-[layout-contract-and-ownership.md](layout-contract-and-ownership.md) before applying
-a Schema-first workflow.
+Paths below use the standard layout. The simple layout has no Ent or schema layer, and the bun
+layout uses Bun instead of Ent. Confirm the variant in
+[layout-contract-and-ownership.md](layout-contract-and-ownership.md) before a Schema-first workflow.
 
-## Quick Decision Guide
+## Sequences
 
-| Question | Answer | Workflow |
-|----------|--------|----------|
-| Changes external API/validation/error contract? | Yes | **Contract-first** |
-| Changes persisted fields/relations/indexes? | Yes | **Schema-first** |
-| Only changes orchestration/query/render? | Yes | **Service-only** |
-| Multiple "yes" answers? | - | **Cross-layer** |
-
-> **Tip**: Start with `Contract-first` for Cross-layer unless the primary change is clearly schema-related.
-
----
-
-## 1. Preflight Classification
-
-Run these checks **before** editing any files:
-
-0. **Ownership check (first, always)**
-   - Read `.sphere/layout.json`, `AGENTS.md`, `docs/LAYOUT_CONTRACT.md`
-   - Identify the layout variant and classify every path you plan to touch
-   - A `layout_owned` or `mixed` target changes the plan, not just the diff
-
-1. **API/Contract impact?**
-   - Changes to route shape, validation, error contracts → `Contract-first`
-
-2. **Schema/Database impact?**
-   - Changes to fields, relations, indexes, queries → `Schema-first`
-
-3. **Service-only?**
-   - Orchestration/query/render changes only, no contract/schema → `Service-only`
-
-4. **Cross-layer?**
-   - Two or more "yes" → pick entry point, complete all layers
-
-## 2. Change Type → Workflow Mapping
-
-| Change Type | Start Point | Source of Truth | Workflow |
-|-------------|-------------|-----------------|----------|
-| API contract | `proto/**` | `.proto` files | **Contract-first** |
-| DB model | `internal/pkg/database/schema/**` | Ent schema files | **Schema-first** |
-| Business behavior only | `internal/service/**` / `internal/pkg/dao/**` | Service/DAO code | **Service-only** |
-| Cross-layer | `proto/**` + `schema/**` + service | Proto + schema | **Cross-layer** |
-
-## 3. Execution Sequences
-
-Run the sequence for the workflow you classified. Do not reorder the steps.
+Run the sequence for the workflow you classified in `SKILL.md`. Do not reorder the steps.
 
 ### Contract-first
 
@@ -86,26 +42,25 @@ Run the sequence for the workflow you classified. Do not reorder the steps.
 3. Run `make test`, then `make check` before delivery.
 4. Verify there is no API regression.
 
-## 4. Command Policy
+### Cross-layer
 
-| Trigger | Command | Expected Result |
-|---------|---------|-----------------|
-| Proto/schema change | `make gen/proto` | Ent/proto/bind/map synchronized |
-| HTTP/OpenAPI impact | `make gen/docs` | Swagger refreshed |
-| DI signature change | `make gen/wire` | `wire_gen.go` updated |
-| Validation | `make test` | Behavior safety check |
-| Delivery gate | `make check` | Dependency, format, lint, and test state clean |
-| Binary-delivering projects | `make build` | Project still builds |
+Run Contract-first, and do steps 2-4 of Schema-first before its step 3. When the primary change is
+the schema, start with Schema-first and edit `proto/**` in its step 6.
 
-## 5. Delivery Gate (All Must Pass)
+## Commands
 
-- [ ] Layout variant identified and edited paths classified
-- [ ] Every `layout_owned` / `mixed` edit justified
-- [ ] Workflow type explicitly stated
-- [ ] Source-of-truth edits complete and consistent
-- [ ] Required generation commands ran successfully
-- [ ] Generated changes consumed by service/dao/render
-- [ ] NO manual edits in generated files
-- [ ] Validation results and risks reported
+Use Make targets, not raw `go test ./...`, so the project's generation and lint steps run. Run
+`make help` first: a layout exposes only the targets it supports.
 
-**If any gate fails → output `Blocking Issues` + fix plan**
+| When | Command | Result |
+|------|---------|--------|
+| Proto or schema changed | `make gen/proto` | Ent, proto, bind, and map code. Runs `make gen/db` first |
+| Only Ent code is needed | `make gen/db` | Ent code and `proto/entpb` |
+| HTTP contract changed | `make gen/docs` | Swagger |
+| HTTP contract changed and a frontend uses it | `make gen/dts` | TypeScript client |
+| A constructor or provider changed | `make gen/wire` | `cmd/app/wire_gen.go`, written by Silk |
+| Proto or schema and a provider changed | `make gen/all` | Everything the layout generates, from a clean state, except the TypeScript client |
+| `api/**` changed and the Makefile has the target | `make codegen-baseline` | `codegen.sha256`; commit it |
+| Behavior check | `make test` | Go tests |
+| Before delivery, always | `make check` | Dependencies, format, lint, and tests |
+| The project ships a binary | `make build` | Local binary |
