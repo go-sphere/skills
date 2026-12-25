@@ -57,6 +57,7 @@ Cross-layer.
 | [references/service-implementation-best-practices.md](references/service-implementation-best-practices.md) | Before editing a service file — interface assertion, file mapping, append-only procedure, stub template |
 | [references/implementation-templates.md](references/implementation-templates.md) | Writing a CRUD method, an append-only update, or a usecase split |
 | [references/wiring-and-streaming.md](references/wiring-and-streaming.md) | Silk DI injection, import and naming checks, reuse lookups, or a server-streaming method |
+| [references/authentication.md](references/authentication.md) | The change adds a protected route, a role, a login method, or reads the current user |
 | [references/change-checklist.md](references/change-checklist.md) | At step 8, to verify coverage before delivery |
 
 ## Rules

@@ -1,0 +1,114 @@
+# Authentication and Permissions
+
+How to put a route behind a login, read the caller, add a role, and extend the login that the
+layouts ship. Reuse these packages; do not add another JWT library or write auth middleware.
+
+| Need | Use |
+|------|-----|
+| Sign and verify tokens | `sphere/server/auth/jwtauth` |
+| Reject requests without a valid token (401) | `auth.NewAuthMiddleware` in `sphere/server/middleware/auth` |
+| Reject callers without a role (403) | `auth.NewPermissionMiddleware` with `sphere/server/auth/acl` |
+| Read the caller in a service | `authorizer.ContextUtils` in `sphere/server/auth/authorizer` |
+| Hash and check passwords | `secure.CryptPassword`, `secure.IsPasswordMatch` in `sphere/utils/secure` |
+| Limit login attempts | `sphere/server/middleware/ratelimiter` with `selector` and `httpz.MatchOperation` |
+
+## What Each Layout Has
+
+| Layout | Authentication |
+|--------|----------------|
+| `standard` | Dashboard login with access and refresh tokens, sessions, cookie, and roles; API password login with one token |
+| `telegram` | The same dashboard login |
+| `bun` | Verifies JWTs only; no login, no token issuance |
+| `simple` | None |
+
+Read the layout's `AGENTS.md` first. Route groups are built in `internal/server/<module>/web.go`,
+login logic is in `internal/service/<module>/auth.go`.
+
+## Protect a Service
+
+Choose the group when you register the generated service in `web.go`:
+
+```go
+needAuthRoute := api.Group("/", authMiddleware)
+adminRoute := needAuthRoute.Group("/", auth.NewPermissionMiddleware[int64](dash.PermissionAdmin, w.acl))
+
+dashv1.RegisterReportServiceHTTPServer(adminRoute, w.service) // login and role
+sharedv1.RegisterTestServiceHTTPServer(needAuthRoute, w.sharedSvc) // login only
+```
+
+The groups apply to a whole proto service. When only some methods are public, split them into a
+second proto service.
+
+## Read the Caller
+
+```go
+uid, err := authorizer.ContextUtils[int64]{}.GetCurrentID(ctx)
+if err != nil {
+    return nil, err // renders 401
+}
+```
+
+- Take the user ID from the context, never from a request field.
+- Filter by owner in the query (`Where(order.UserID(uid))`), or call `CheckAuthID(ctx, row.UserID)`
+  after loading. A valid login does not prove that the row belongs to the caller.
+- Use the ID type of the middleware (`int64` in the layouts). With another type every lookup fails.
+
+## Add a Role
+
+1. Add the constant next to `PermissionAdmin` in the dash service package.
+2. Allow it at startup, in `initDefaultRolesACL`: `acl.Allow(role, resource)`. Names match exactly.
+3. Create a group with `NewPermissionMiddleware[int64](resource, w.acl)` inside `needAuthRoute`.
+4. Store the role on the account. Roles are copied into the token at login, so a change takes effect
+   with the next token.
+
+Never call `Allow` while requests are served; it is not safe for concurrent use.
+
+## Add a Login Method
+
+1. Add a method to the auth service proto and regenerate.
+2. Resolve the credential to a local user row.
+3. Reuse the layout's token step: `issueUserToken` in the API service, `createAdminToken` in the
+   dashboard.
+4. Add the generated `Operation*` constant to the `httpz.MatchOperation` call that selects the rate
+   limiter. It panics at startup when the operation belongs to another service.
+
+```go
+authRoute.Use(selector.NewSelectorMiddleware(
+    selector.MatchFunc(httpz.MatchOperation(
+        authRoute.BasePath(), dashv1.EndpointsAuthService[:],
+        dashv1.OperationAuthServiceLoginWithPassword,
+        dashv1.OperationAuthServiceRefreshToken,
+    )),
+    ratelimiter.NewRateLimiterByClientIP(time.Second, 5, time.Hour),
+)...)
+```
+
+The limit is per client IP and per process. Behind a proxy it needs `trusted_proxies` in the
+config, or all clients share one bucket.
+
+## Browser Sessions
+
+Requests that cannot set a header (page loads, `<img>`, EventSource) use the `auth_token` cookie
+that the login sets. To add this to a layout without it, copy `NewSessionMetaData` and the loader in
+`internal/server/dash` of `sphere-layout`.
+
+- Keep the cookie `HttpOnly`, `SameSite=Lax`, and `Secure` behind TLS.
+- Log out through the server endpoint. A script cannot delete an `HttpOnly` cookie.
+- An access token stays valid until it expires. Revoking the session row stops only the next refresh.
+- Do not change data in a `GET`: other sites can trigger one with the cookie attached.
+
+## Test It
+
+Send requests through the engine with `httpx.AsTestRequester`, with a token signed by the same
+`JwtAuth`. Cover each new protected route with no token (401), a token without the role (403), and a
+token with it (200). `internal/pkg/httpsrv/httpsrv_test.go` in the layout shows such a request;
+`internal/server/dash/web_test.go` tests the whole login over a real connection.
+
+## Rules
+
+1. Give the access token and the refresh token different secrets, or one passes as the other.
+2. Load secrets from the config. A generated secret logs everybody out at each restart.
+3. Give every token an expiry; `jwtauth.NewRBACClaims` sets it, and a token without one is rejected.
+4. Answer an unknown user and a wrong password with the same error.
+5. Ignore password and secret fields in bind and map registration, and never log a token.
+6. Put `NewPermissionMiddleware` inside the authenticated group, or every request gets a 403.
