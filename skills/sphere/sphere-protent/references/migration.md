@@ -28,7 +28,7 @@ Check the output for the cases in this table.
 | A smaller `size` | MySQL refuses values that do not fit | Shorten them first |
 | `optional` removed | NULL becomes zero | Confirm that nothing tells the two apart |
 | Any changed column on SQLite | The table is written again | Back up the file first |
-| Removed field or message | The column or table stays | Drop it by hand in a later release |
+| Removed field or message | The column or table stays | Drop it by hand in a later release. On MySQL with v0.1.0-rc.1, drop a `repeated`, `map`, `text` or `bytes` column at once: it has no default, and every insert fails |
 
 ## Order of a Release
 
@@ -45,7 +45,7 @@ into two releases: add and fill the new column, then stop using the old one.
 | Project | Place |
 |---------|-------|
 | orm layout | `internal/biz/task/dbinit.go` runs it at the start. Fine for one instance |
-| Several instances | A command of its own that runs before the rollout. The servers only check that the tables exist |
+| Several instances | After v0.1.0-rc.1, the start works as well: one waits for the other. A command of its own before the rollout is still better for a long migration |
 
 `Migrate` cannot run in a transaction. On SQLite the connection needs
 `_pragma=foreign_keys(1)`. On MySQL and MariaDB every statement commits at once, so a migration
