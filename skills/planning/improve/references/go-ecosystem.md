@@ -29,7 +29,7 @@ A Go file is generated when a line before its first code matches `^// Code gener
 
 `.sphere/layout.json` classifies every path as `generated`, `layout_owned`, `mixed`, or the default `project_owned`; the first matching pattern wins. Product code lives in `project_owned` paths: `proto/<domain>/v1`, `internal/biz/<domain>`, `internal/service/<domain>`, and in Ent layouts `internal/pkg/database/schema`. A project without `.sphere/` predates the contract: treat every path as `project_owned` except generated outputs, and say ownership could not be verified.
 
-Read `name` in `.sphere/layout.json` for the layout variant. The variants (`standard`, `simple`, `bun`, `telegram`) have different capabilities, so never plan Ent work for a layout without Ent. The `sphere-feature` skill documents each.
+Read `name` in `.sphere/layout.json` for the layout variant. The variants (`standard`, `simple`, `orm`, `telegram`) have different capabilities, so never plan Ent work for a layout without Ent. The `sphere-feature` skill documents each.
 
 ## 3. Several repositories
 

@@ -32,4 +32,4 @@ Check each item before you report. If one fails, output `Blocking Issues` and a 
 | A response exposes a sensitive field | Mark it `Sensitive()` in the Ent schema and regenerate, or clear it in render. `WithIgnoreFields` only stops requests from setting it |
 | Product logic is in a `layout_owned` file | Move it to a `project_owned` path |
 | Bot code was added to a layout without it | Use the Telegram layout, or keep it in project-owned paths with its own proto contract |
-| Ent guidance was applied to the simple or bun layout | Read the layout capabilities again; those layouts have no Ent layer |
+| Ent guidance was applied to the simple or orm layout | Read the layout capabilities again; those layouts have no Ent layer |

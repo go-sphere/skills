@@ -14,7 +14,7 @@ contract before attempting any normal sync.
 
 ## Identify the Layout Variant
 
-Identifying the variant — `standard`, `simple`, `bun`, or `telegram` — is part of this step. Their
+Identifying the variant — `standard`, `simple`, `orm`, or `telegram` — is part of this step. Their
 trees differ substantially, so a variant guess is as damaging as a revision guess.
 
 ## Version-1 Lock Shape

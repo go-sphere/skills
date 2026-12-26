@@ -65,8 +65,8 @@ Cross-layer.
 2. Run `make gen/proto` after any proto or schema change, or generated code goes stale.
 3. Run `make gen/docs` when the HTTP contract changes, or the API docs drift.
 4. Run `make gen/wire` when DI signatures change (runs Silk, a lightweight Wire alternative), or DI generation fails and the runtime panics.
-5. Register every new entity in `cmd/tools/gen/entcrud/main.go`, or bind/map is missing at runtime.
-6. Use `WithIgnoreFields` for timestamps, soft-delete, and secrets, or data leaks into responses.
+5. In an Ent layout, register every new entity in `cmd/tools/gen/entcrud/main.go`, or bind/map is missing at runtime.
+6. Use `WithIgnoreFields` for timestamps, soft-delete, and secrets, or requests can set them. In the `orm` layout, use `protent.Only` on updates and `Redact` on results.
 7. Keep business errors in the owning service's proto, or errors pollute other services.
 8. Never edit `entbind/**` or `entmap/**`; regeneration discards the changes.
 9. Classify paths against `.sphere/layout.json` before editing, or product logic lands in layout-owned files and is lost at the next sync.
@@ -93,7 +93,7 @@ Report completion in this exact section order:
 
 1. `## Scope` — what changed.
 2. `## Workflow Selection` — Contract-first, Schema-first, Service-only, or Cross-layer.
-3. `## Layout and Ownership` — the layout variant (`standard`, `simple`, `bun`, `telegram`, or unknown), every edited path with its `.sphere/layout.json` classification, and a justification plus sync cost for each `layout_owned` or `mixed` edit.
+3. `## Layout and Ownership` — the layout variant (`standard`, `simple`, `orm`, `telegram`, or unknown), every edited path with its `.sphere/layout.json` classification, and a justification plus sync cost for each `layout_owned` or `mixed` edit.
 4. `## Reuse Decision` — which existing packages were used, or why new code was needed.
 5. `## Source-of-Truth Files` — the files edited.
 6. `## Generation Commands` — the commands run.
@@ -103,7 +103,7 @@ Report completion in this exact section order:
 
 ## Related Skills
 
-- Upstream — `spec` supplies intended behavior; `sphere-api` and `sphere-ent` supply the contracts and schemas that must exist before generation. When the project has no `.sphere/layout.json`, run `sphere-sync` first instead of guessing ownership.
+- Upstream — `spec` supplies intended behavior; `sphere-api` and `sphere-ent` (`sphere-protent` in the orm layout) supply the contracts and schemas that must exist before generation. When the project has no `.sphere/layout.json`, run `sphere-sync` first instead of guessing ownership.
 - Downstream — `go-test` when `make test` coverage does not prove the behavior; `go-simplify` for an optional behavior-neutral leanness pass once validation is green; and `sphere-make` when the `make check` delivery gate is missing or broken. Hand off after the final output contract is reported with validation results.
 - Boundary — use `sphere-sync` for layout drift and upgrades and `sphere-crud` for frontend pages and routes.
 - Companion — none.

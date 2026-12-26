@@ -116,6 +116,6 @@ Then close with:
 
 - Upstream — `spec` supplies entity definitions; use `interview-me` when the data model is still fluid. When neither exists, work from the entities the user provides directly.
 - Downstream — `sphere-feature` for service implementations of the generated interfaces (see the handoff message above). Hand off after the listed generation and verification commands pass.
-- Boundary — use `spec` for entity and state definitions and `interview-me` for open data-model decisions; this skill owns Ent schema files and entproto annotations.
+- Boundary — use `spec` for entity and state definitions, `interview-me` for open data-model decisions, and `sphere-protent` for a project whose tables are proto messages; this skill owns Ent schema files and entproto annotations.
 - Companion — `sphere-feature` when integration spills past schema files into bind, render, or service layers; if it is unavailable, report those touchpoints as manual follow-up instead.
 - If a referenced skill is not installed in this session, name it in the handoff message and continue with the current artifact; do not stall.

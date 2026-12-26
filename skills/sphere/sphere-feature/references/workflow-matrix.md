@@ -1,7 +1,7 @@
 # Workflow Sequences and Commands
 
-Paths below use the standard layout. The simple layout has no Ent or schema layer, and the bun
-layout uses Bun instead of Ent. Confirm the variant in
+Paths below use the standard layout. The simple layout has no Ent or schema layer, and the orm
+layout uses protent instead of Ent. Confirm the variant in
 [layout-contract-and-ownership.md](layout-contract-and-ownership.md) before a Schema-first workflow.
 
 ## Sequences
@@ -32,6 +32,10 @@ Run the sequence for the workflow you classified in `SKILL.md`. Do not reorder t
    `internal/pkg/render/**`. Extend `proto/**` only if the external contract needs new fields.
 7. Run `make test`, then `make check` before delivery.
 8. Verify query paths align with the index intent.
+
+In the orm layout, replace steps 2 to 5: edit the table messages in `proto/dbpb/dbpb.proto`, run
+`make gen/proto`, and read the statements of the migration. The `sphere-protent` skill has the details.
+There is no `cmd/tools/gen/entcrud`, `dao`, or `render` to update.
 
 ### Service-only
 

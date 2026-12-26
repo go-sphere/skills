@@ -78,7 +78,7 @@ while IFS= read -r dir; do
   skill_dirs+=("$name")
 done < <(find "$SKILLS_DIR" -mindepth 2 -maxdepth 2 -type d | sort)
 
-[ "${#skill_dirs[@]}" -eq 18 ] || fail "expected 18 skill directories, found ${#skill_dirs[@]}"
+[ "${#skill_dirs[@]}" -eq 19 ] || fail "expected 19 skill directories, found ${#skill_dirs[@]}"
 
 # The installer flattens groups into one directory per name, so names must be unique across groups.
 duplicates="$(printf '%s\n' "${skill_dirs[@]}" | sort | uniq -d)"

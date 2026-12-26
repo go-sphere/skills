@@ -37,7 +37,7 @@ assumes:
 
 | Pattern | Assumes | Skills |
 |---------|---------|--------|
-| `sphere-*` | a go-sphere scaffold project | `sphere-feature`, `sphere-api`, `sphere-ent`, `sphere-crud`, `sphere-sync`, `sphere-make` |
+| `sphere-*` | a go-sphere scaffold project | `sphere-feature`, `sphere-api`, `sphere-ent`, `sphere-protent`, `sphere-crud`, `sphere-sync`, `sphere-make` |
 | `go-*` | any Go repository | `go-test`, `go-doc`, `go-simplify`, `go-migrate` |
 | no prefix | nothing; general purpose | `sphere`, `interview-me`, `prd`, `spec`, `improve`, `review-loop`, `delegate`, `rex-desktop` |
 
@@ -57,8 +57,8 @@ the task to one skill and names the next one when that skill finishes. The stage
 full map live in [skills/sphere/sphere/SKILL.md](skills/sphere/sphere/SKILL.md), and `tests/run-tests.sh`
 keeps that map in sync with the skills in this repository.
 
-The go-sphere delivery lifecycle runs `interview-me` → `prd` → `spec` → `sphere-ent` /
-`sphere-api` → `sphere-feature` → `sphere-crud`. Each skill's `## Related Skills` block names its
+The go-sphere delivery lifecycle runs `interview-me` → `prd` → `spec` → `sphere-ent` or
+`sphere-protent` / `sphere-api` → `sphere-feature` → `sphere-crud`. Each skill's `## Related Skills` block names its
 upstream, downstream, boundary, and companion skills, so finished work moves to the next stage
 without re-classifying from scratch.
 
@@ -73,6 +73,7 @@ without re-classifying from scratch.
 - `sphere-feature` handles end-to-end scaffold feature delivery across proto, schema, bind/map, and service layers, including completing service methods and SSE producers from generated interfaces.
 - `sphere-api` designs scaffold-safe proto3 + HTTP contracts.
 - `sphere-ent` converts approved designs into Ent schema files.
+- `sphere-protent` writes tables as proto messages for [protent](https://github.com/go-sphere/protent), their migrations, and services on the generated client. The `orm` layout uses it.
 - `sphere-crud` generates admin pages and route registration from a sphere-generated TypeScript swagger client, following the project's own framework conventions.
 - `sphere-sync` updates a generated project to a newer layout revision, resolves layout drift, and adopts pre-contract projects into the `.sphere/layout.lock.json` model.
 - `sphere-make` standardizes common Make targets, root batch orchestration, and Make-driven CI without flattening multi-module, generator, or layout-specific behavior.
@@ -105,11 +106,11 @@ project root as `CLAUDE.md` (or `AGENTS.md`) and fill in the project-specific se
 ## Tech Stack
 
 - Backend framework: [go-sphere](https://github.com/go-sphere)
-- ORM: [ent](https://entgo.io/) (Bun in the `bun` layout)
+- ORM: [ent](https://entgo.io/) ([protent](https://github.com/go-sphere/protent) in the `orm` layout)
 - Protocol: Protocol Buffers (proto3)
 - Frontend: [sphere-admin](https://github.com/go-sphere/sphere-admin) (React) or Vue 3 + Element Plus (pure-admin-thin); the frontend generator follows whatever framework a project actually uses
 - Code generation: `protoc-gen-sphere`, `protoc-gen-sphere-binding`, `protoc-gen-sphere-errors`, and `protoc-gen-route` (Telegram layout only)
-- Project layouts: `standard`, `simple`, `bun`, `telegram` — created by `sphere-cli create --layout`, each carrying `.sphere/layout.json` ownership rules
+- Project layouts: `standard`, `simple`, `orm`, `telegram` — created by `sphere-cli create --layout`, each carrying `.sphere/layout.json` ownership rules
 
 ## Progressive Loading
 

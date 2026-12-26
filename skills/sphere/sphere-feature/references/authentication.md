@@ -18,7 +18,7 @@ layouts ship. Reuse these packages; do not add another JWT library or write auth
 |--------|----------------|
 | `standard` | Dashboard login with access and refresh tokens, sessions, cookie, and roles; API password login with one token |
 | `telegram` | The same dashboard login |
-| `bun` | Verifies JWTs only; no login, no token issuance |
+| `orm` | Verifies JWTs only; no login, no token issuance |
 | `simple` | None |
 
 Read the layout's `AGENTS.md` first. Route groups are built in `internal/server/<module>/web.go`,

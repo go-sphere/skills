@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LAYOUTS = ("sphere-layout", "sphere-bun-layout", "sphere-simple-layout", "sphere-telegram-layout")
+LAYOUTS = ("sphere-layout", "sphere-orm-layout", "sphere-simple-layout", "sphere-telegram-layout")
 CODE = re.compile(r"`([^`\n]+)`")
 MAKE = re.compile(r"^make ([a-z][a-z0-9-]*(?:/[a-z0-9-]+)?)(?![\w/*-])")
 PATH = re.compile(r"^(?:\.sphere|\.github|api|cmd|docs|internal|proto|scripts|swagger)/[\w./*{},-]*$")

@@ -15,7 +15,7 @@ generated project. Capabilities differ; do not assume the standard layout.
 |--------|--------|-----------------|--------------|
 | Standard | `standard` | `github.com/go-sphere/sphere-layout` | protobuf, stdx-http, ent, wire, swagger, dashboard, password-auth, local-storage |
 | Simple | `simple` | `github.com/go-sphere/sphere-simple-layout` | protobuf, stdx-http, wire |
-| Bun | `bun` | `github.com/go-sphere/sphere-bun-layout` | protobuf, stdx-http, bun, wire, swagger, password-auth |
+| ORM | `orm` | `github.com/go-sphere/sphere-orm-layout` | protobuf, stdx-http, orm, wire, swagger, jwt-auth |
 | Telegram | `telegram` | `github.com/go-sphere/sphere-telegram-layout` | everything in standard, plus telegram-bot |
 
 Consequences that bite:
@@ -27,8 +27,14 @@ Consequences that bite:
   layouts have a four-plugin chain. Check `buf.gen.yaml`.
 - **The simple layout has no Ent, no swagger, no auth.** Schema-first workflows
   do not apply to it. Do not invent `internal/pkg/database/schema/**` there.
-- **The bun layout uses Bun, not Ent.** Ent-specific guidance (entcrud,
-  entbind/entmap, `WithIgnoreFields`) does not transfer.
+- **The orm layout uses protent, not Ent.** Ent-specific guidance (entcrud,
+  entbind/entmap, `WithIgnoreFields`) does not transfer. A table is a message in
+  `proto/dbpb/dbpb.proto` with the `sphere.protent.table` option, and
+  `make gen/proto` writes its client to `internal/pkg/database/db`. Queries return
+  sensitive columns: clear them with the generated `Redact`. The `sphere-protent`
+  skill covers tables, migrations, and queries. A project whose
+  `name` is `bun` was made from the template that the orm layout replaced; do not
+  sync it with the orm layout.
 - Optional capabilities do not leave empty placeholder directories. A missing
   directory means the capability is absent, not that it needs creating.
 

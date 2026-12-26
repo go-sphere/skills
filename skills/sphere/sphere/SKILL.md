@@ -12,7 +12,7 @@ Classify the request, name the one skill to run next, and hand over. Never load 
 Apply in order. The first rule that matches decides.
 
 1. The user named a skill — use that skill.
-2. The request spans several stages — start at the earliest missing artifact, in this order: decisions (`interview-me`), PRD (`prd`), spec (`spec`), Ent schema (`sphere-ent`), API contract (`sphere-api`), feature delivery (`sphere-feature`), frontend pages (`sphere-crud`).
+2. The request spans several stages — start at the earliest missing artifact, in this order: decisions (`interview-me`), PRD (`prd`), spec (`spec`), database schema (`sphere-ent` for Ent, `sphere-protent` for protent), API contract (`sphere-api`), feature delivery (`sphere-feature`), frontend pages (`sphere-crud`).
 3. The task pulls upstream layout changes into a project, or adopts a project that predates the layout contract — `sphere-sync`, not `sphere-feature`.
 4. The task is Go code quality with no feature to build — `go-test`, `go-doc`, or `go-simplify`, not `sphere-feature`.
 5. The task ports another language to Go — `go-migrate`.
@@ -32,6 +32,7 @@ Apply in order. The first rule that matches decides.
 ### go-sphere delivery
 
 - `sphere-ent` — turn an approved data model into Ent schema files.
+- `sphere-protent` — write protent tables, their migrations, and services on the generated client.
 - `sphere-api` — design proto3 and HTTP contracts.
 - `sphere-feature` — deliver a feature across proto, schema, service, and generation under the layout contract.
 - `sphere-crud` — generate admin pages and routes from the generated TypeScript swagger client.
@@ -65,7 +66,7 @@ Every skill ends with a `## Related Skills` block naming its upstream, downstrea
 ## Operating Constraints
 
 1. Inside a generated go-sphere project, its own `.sphere/layout.json`, `AGENTS.md`, and `docs/LAYOUT_CONTRACT.md` outrank any skill where they disagree. Read them before editing.
-2. There are four official layouts — `standard`, `simple`, `bun`, `telegram` — with different capabilities. Never assume `standard`.
+2. There are four official layouts — `standard`, `simple`, `orm`, `telegram` — with different capabilities. Never assume `standard`. The database skill follows from it: `sphere-ent` for `standard` and `telegram`, `sphere-protent` for `orm`, none for `simple`.
 3. Keep stages apart: requirements, then spec, then schema and contract design, then implementation.
 
 ## Related Skills

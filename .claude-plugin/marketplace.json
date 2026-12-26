@@ -11,11 +11,12 @@
       "name": "sphere",
       "source": "./",
       "strict": false,
-      "description": "go-sphere scaffold delivery: the sphere router plus API, Ent schema, feature, admin CRUD, layout sync, and Make skills.",
+      "description": "go-sphere scaffold delivery: the sphere router plus API, Ent schema, protent table, feature, admin CRUD, layout sync, and Make skills.",
       "skills": [
         "./skills/sphere/sphere",
         "./skills/sphere/sphere-api",
         "./skills/sphere/sphere-ent",
+        "./skills/sphere/sphere-protent",
         "./skills/sphere/sphere-feature",
         "./skills/sphere/sphere-crud",
         "./skills/sphere/sphere-sync",
