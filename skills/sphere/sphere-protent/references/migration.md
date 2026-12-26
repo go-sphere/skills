@@ -27,7 +27,8 @@ Check the output for the cases in this table.
 | New `on_delete` | Fails if a row points to nothing, also where 0 stood for none | Delete those rows or set the column to NULL first |
 | A smaller `size` | MySQL refuses values that do not fit | Shorten them first |
 | `optional` removed | NULL becomes zero | Confirm that nothing tells the two apart |
-| Any changed column on SQLite | The table is written again | Back up the file first |
+| An enum gets `enum_string` | After v0.1.0-rc.1, fails if the column has numbers. Before, it succeeded and no row could be read | Convert the column and its values first: the README of `protent` has the statements |
+| Any changed column on SQLite | The table is written again. Up to v0.1.0-rc.1, that dropped the columns of removed fields, and the triggers of the table | Back up the file first |
 | Removed field or message | The column or table stays | Drop it by hand in a later release. On MySQL with v0.1.0-rc.1, drop a `repeated`, `map`, `text` or `bytes` column at once: it has no default, and every insert fails |
 
 ## Order of a Release
