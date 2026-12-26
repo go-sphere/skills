@@ -14,7 +14,7 @@ Do not start before these are known:
 
 1. The project uses protent: `go.mod` requires `github.com/go-sphere/protent`. If it uses Ent, stop and use `sphere-ent`.
 2. The entities and fields are settled. If they are not, stop and use `interview-me`.
-3. The database: read the function that opens it. SQLite and MySQL treat some options differently.
+3. The database: read the function that opens it. SQLite, MySQL and PostgreSQL treat some options differently. PostgreSQL needs a version after v0.1.0-rc.1.
 
 ## Steps
 

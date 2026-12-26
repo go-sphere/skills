@@ -49,7 +49,9 @@ into two releases: add and fill the new column, then stop using the old one.
 
 `Migrate` cannot run in a transaction. On SQLite the connection needs
 `_pragma=foreign_keys(1)`. On MySQL and MariaDB every statement commits at once, so a migration
-that fails halfway has done the first part: correct the cause and run it again.
+that fails halfway has done the first part: correct the cause and run it again. On PostgreSQL, rows
+imported with their IDs do not move the sequence of the column. Set it afterwards:
+`SELECT setval(pg_get_serial_sequence('orders', 'id'), (SELECT MAX(id) FROM orders))`.
 
 ## A Database Made by Ent
 

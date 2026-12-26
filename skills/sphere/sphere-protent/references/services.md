@@ -61,6 +61,7 @@ placed, err := protent.InTx(ctx, s.db, func(ctx context.Context, tx *db.Client) 
 - For a message to another system, write a row in the same transaction and let a job deliver it.
 - `tx.OnCommit(func() { … })` is for work that may be lost, such as clearing a cache.
 - Keep calls to other services out of a transaction. SQLite has one writer, and others wait for it.
+- On PostgreSQL any error ends the transaction, also a `ConstraintError` that the code handles. Return it and handle it outside, or use `OnConflictColumns(…).Ignore()`.
 - Pass `tx` to helper functions. A second `WithTx` on it returns `protent.ErrTxStarted`.
 
 ## Lists
@@ -108,10 +109,12 @@ rows, err := protent.QueryAs[apiv1.DaySales](ctx, s.db, sql.Expr(`
 ```
 
 The names of the result columns are those of the proto fields. Hand-written SQL must work on every
-database the project uses, so test it there.
+database the project uses, so test it there. PostgreSQL has `$1` for `?`. If the project uses it next
+to another database, pass `sql.ExprFunc(func(b *sql.Builder) { b.WriteString("… >= ").Arg(from) })`:
+`Arg` writes the right one.
 
 ## Many Rows
 
-- `CreateBulk` is one statement. Split it with `slices.Chunk`: SQLite takes 32766 arguments, MySQL 65535.
+- `CreateBulk` is one statement. Split it with `slices.Chunk`: SQLite takes 32766 arguments, MySQL and PostgreSQL 65535.
 - `GetMany` and `Load…` split their keys on their own. `IdIn(ids...)` does not.
 - Delete old rows a few hundred at a time. One large delete holds its locks until it ends.

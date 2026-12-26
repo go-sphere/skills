@@ -56,7 +56,7 @@ message Post {
 | `auto_time` | Creation or update times |
 | `update_func` | Every update writes a new value, such as a revision |
 | `size`, `text`, `sql_type` | The default column type does not fit. `sql_type` is the last choice, with one entry for each dialect |
-| `collation` | MySQL must ignore case in one column, such as `utf8mb4_general_ci` for an email. SQLite ignores the option, so also store the value in lower case |
+| `collation` | MySQL must ignore case in one column, such as `utf8mb4_general_ci` for an email. SQLite and PostgreSQL ignore the option, so also store the value in lower case |
 | `references` | The column holds the key of another table. It generates `Has…With` and `Load…` |
 | `on_delete` | The database must keep the relation true |
 
@@ -82,11 +82,11 @@ message Post {
 3. Make a rule of the data a unique index over its columns. A check in Go before the insert does not stop two requests.
 4. Do not index a column that is already the first one of another index.
 
-| Option | MySQL and MariaDB | SQLite |
-|--------|-------------------|--------|
-| `desc` | yes | yes |
-| `prefix`, for `text` columns | yes | The index has the whole value |
-| `where` | Every row is in the index, and a unique one is refused | yes |
+| Option | MySQL and MariaDB | PostgreSQL | SQLite |
+|--------|-------------------|------------|--------|
+| `desc` | yes | yes | yes |
+| `prefix`, for `text` columns | yes | The index ends before the column. If it is the first one, a hash index on it alone, for `=` only | The index has the whole value |
+| `where` | Every row is in the index, and a unique one is refused | yes | yes |
 
 ## Checks
 
