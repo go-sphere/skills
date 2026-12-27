@@ -87,7 +87,8 @@ Apply these rules to every generated route set:
 4. Avoid broad wildcard forms in business APIs:
    - avoid `/v1/tasks/*path` unless absolutely necessary.
 5. Keep path segments unambiguous and deterministic.
-6. If target backend is unknown, design for the strictest common subset (Gin-safe first).
+6. Use each parameter name once per route, a group prefix included: `/v1/orgs/:id/users/:id` panics at registration on every `httpx` adapter. Write `/v1/orgs/:org_id/users/:id`.
+7. If target backend is unknown, design for the strictest common subset (Gin-safe first).
 
 ## Pre-Delivery Route Conflict Check
 
@@ -97,9 +98,10 @@ Before final output, run a conceptual check list:
 2. Verify each service has a unique/stable route namespace prefix.
 3. For each depth level, detect static-vs-param sibling collisions.
 4. Detect wildcard-name divergence at same branch depth.
-5. Detect non-terminal catch-all usage.
-6. Detect greedy wildcard overlaps that could shadow specific routes.
-7. Confirm compatibility decision notes in output.
+5. Detect a parameter name used twice in one route.
+6. Detect non-terminal catch-all usage.
+7. Detect greedy wildcard overlaps that could shadow specific routes.
+8. Confirm compatibility decision notes in output.
 
 ## Required Fail-Fast Rule
 

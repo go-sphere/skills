@@ -19,10 +19,11 @@ Do not expect `protoc-gen-route` output in a layout whose `buf.gen.yaml` does no
 
 ## HTTP Framework (httpx)
 
-`server/httpz` is built on `httpx`, a unified HTTP framework abstraction with multiple backends:
+`server/httpz` is built on `httpx`, a unified HTTP framework abstraction:
 
-- **stdx** (`net/http`) — the default in the official templates
-- **ginx** (Gin), **fiberx** (Fiber), **echox** (Echo), **hertzx** (Hertz)
+- **`httpx/stdx`** (`net/http`) — the supported adapter, used by the official templates
+- **`x/ginx`**, **`x/fiberx`**, **`x/echox`**, **`x/hertzx`** in `github.com/go-sphere/x` — not actively
+  maintained; keep one a project already uses, but do not introduce one
 
 Core interfaces: `Handler`, `Middleware`, `Router`, `Engine`, `Context`.
 
@@ -44,9 +45,9 @@ Do not duplicate behavior from this list. Document the reuse decision in the fin
 | Caching | `cache/*` (Redis, Memory, BadgerDB) |
 | Storage | `storage/*` (`s3`, `qiniu`, `local`, `fileserver`, `kvcache`) |
 | Logging | `log/*` |
-| Message queue | `github.com/go-sphere/x/mq`, `x/mq/redis`, `x/mq/memory` (separate `x` module) |
-| Search | `github.com/go-sphere/x/search`, `x/search/meilisearch` (separate `x` module) |
-| Scheduling | `github.com/go-sphere/x/scheduler`, `x/scheduler/cron`, `x/scheduler/asynq` (separate `x` module) |
+| Message queue | `github.com/go-sphere/x/mq`, `x/mq/redis`, `x/mq/memory` (module `x/mq`) |
+| Search | `github.com/go-sphere/x/search`, `x/search/meilisearch` (module `x/search`) |
+| Scheduling | `github.com/go-sphere/x/scheduler`, `x/scheduler/cron`, `x/scheduler/asynq` (module `x/scheduler`) |
 | Infrastructure | `infra/*` (Redis client, SQLite) |
 | Utilities | `utils/*` |
 | Core helpers | `core/pool`, `core/safe` |
