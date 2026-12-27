@@ -178,6 +178,8 @@ The official Ent layouts call `client.Schema.Create` at startup and ship no migr
 
 Check the `AutoMigrateDrop` option in the same file. When it is on, startup also drops removed columns and indexes, so a renamed field loses its data. Do not turn it on to clean up a schema.
 
+On SQLite some changes, such as a new type or default, rebuild the whole table. If `client.go` has no `keepRemoved` diff hook, the rebuild drops removed and renamed columns with their data even when `AutoMigrateDrop` is off. In such a project, copy the hook from `sphere-layout` before you remove or rename a field, or back up the database first.
+
 To rename a field without touching the data, keep the old column: `field.String("display_name").StorageKey("nickname")`. Offer this first.
 
 Any other change in the last three rows needs an explicit migration. When the project has a mechanism, add one there and make it safe to run twice. When it has none, describe the needed steps and ask the user how to run them. Always tell the user which command they must run on the server.

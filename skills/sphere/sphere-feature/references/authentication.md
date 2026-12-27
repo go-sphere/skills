@@ -65,11 +65,12 @@ if err != nil {
    Names match exactly.
 3. Create a group with `NewPermissionMiddleware[int64](permission, w.acl)` inside `needAuthRoute`. What
    everyone may do with their own data, such as `AccountService`, goes into `needAuthRoute` itself.
-4. Store the role on the account. Roles are copied into the access token, so a removed role still works
-   until that token expires. The dashboard refresh reads the roles again. The API login has no refresh, so
-   its token keeps the old roles for its whole life.
-5. When a removed role must stop working at once, check the account in the database on that route.
-   Revoking the session is not enough: it stops only the next refresh.
+4. Store the role on the account. The dashboard reads the session and the roles from the database on every
+   request (`Authenticate` in `internal/service/dash/auth.go`), so a removed role or a revoked session
+   takes effect at once. An older project without `Authenticate` trusts the token until it expires; copy the
+   method from `sphere-layout` and pass it to the auth middleware in `web.go`.
+5. The API login has no session. Its token keeps the old roles for its whole life; when a removed role must
+   stop working at once, check the account in the database on that route.
 
 Never call `Allow` while requests are served; it is not safe for concurrent use.
 
@@ -104,8 +105,11 @@ that the login sets. To add this to a layout without it, copy `NewSessionMetaDat
 
 - Keep the cookie `HttpOnly`, `SameSite=Lax`, and `Secure` behind TLS.
 - Log out through the server endpoint. A script cannot delete an `HttpOnly` cookie.
-- An access token stays valid until it expires. Revoking the session row stops only the next refresh.
+- Read the cookie for `GET` only, as the loader in `sphere-layout` does. `SameSite=Lax` does not stop a
+  `POST` from another subdomain of the same site.
 - Do not change data in a `GET`: other sites can trigger one with the cookie attached.
+- A plain JWT stays valid until it expires. The dashboard token ends with its session row, because
+  `Authenticate` checks the row on every request.
 
 ## Test It
 
@@ -117,7 +121,8 @@ token with it (200). `internal/pkg/httpsrv/httpsrv_test.go` in the layout shows 
 ## Rules
 
 1. Give the access token and the refresh token different secrets, or one passes as the other.
-2. Load secrets from the config. A generated secret logs everybody out at each restart.
+2. Load secrets from the config, where `"${NAME}"` reads an environment variable. A generated secret logs
+   everybody out at each restart.
 3. Give every token an expiry; `jwtauth.NewRBACClaims` sets it, and a token without one is rejected.
 4. Answer an unknown user and a wrong password with the same error.
 5. Ignore password and secret fields in bind and map registration, and never log a token.
