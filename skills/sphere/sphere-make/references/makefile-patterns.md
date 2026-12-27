@@ -8,23 +8,32 @@ Use these as starting points, then retain the repository's required tools and sp
 GO ?= go
 GOLANGCI_LINT ?= golangci-lint
 
-DIRECT_DEPS_TEMPLATE := {{if and (not .Main) (not .Indirect) (not .Replace)}}{{.Path}}{{end}}
+# Build against the versions in go.mod, not a surrounding go.work.
+export GOWORK := off
 
 .DEFAULT_GOAL := check
 
-.PHONY: deps-update tidy fmt test lint check
+.PHONY: deps-update tidy tidy-check fmt build test lint check
 
+# GOPRIVATE skips the module proxy, which lags behind freshly pushed tags.
+deps-update: export GOPRIVATE := github.com/go-sphere/*
 deps-update:
-	@deps="$$(GOWORK=off $(GO) list -m -f '$(DIRECT_DEPS_TEMPLATE)' all)"; \
-	if [ -n "$$deps" ]; then GOWORK=off $(GO) get -u $$deps; fi
-	GOWORK=off $(GO) mod tidy
+	$(GO) mod tidy
+	$(GO) list -m -f '{{if not (or .Main .Indirect .Replace)}}{{.Path}}{{end}}' all | xargs -r $(GO) get -u
+	$(GO) mod tidy
 
 tidy:
-	GOWORK=off $(GO) mod tidy
+	$(GO) mod tidy
+
+# Changes nothing: fails if go.mod or go.sum is not tidy.
+tidy-check:
+	$(GO) mod tidy -diff
 
 fmt:
-	$(GO) fmt ./...
 	$(GOLANGCI_LINT) fmt --no-config --enable gofmt --enable goimports
+
+build:
+	$(GO) build ./...
 
 test:
 	$(GO) test ./...
@@ -34,11 +43,10 @@ lint:
 	$(GO) vet ./...
 	$(GOLANGCI_LINT) run --no-config
 
-check:
-	GOWORK=off $(GO) mod tidy -diff
-	$(MAKE) lint
-	$(MAKE) test
+check: tidy-check lint test
 ```
+
+Export `GOWORK=off` once instead of repeating it per command. Leave the export out of layouts, whose `test` and `build` follow a local `go.work` on purpose.
 
 Add `buf format -w` to `fmt` and `buf lint` to `lint` only when the repository owns Protobuf sources. Add NilAway only where it is an established analyzer and preserve any justified package exclusions.
 
@@ -47,29 +55,33 @@ Add `buf format -w` to `fmt` and `buf lint` to `lint` only when the repository o
 List modules explicitly and keep each command scoped to its module:
 
 ```make
-GO_MOD_DIRS := . adapter-a adapter-b conformance
+MODULES := . adapter-a adapter-b conformance
 
+# Runs a command in every module and stops at the first failure.
+define each
+@set -e; for dir in $(MODULES); do \
+	echo "==> $$dir: $@"; \
+	(cd $$dir && $(1)); \
+done
+endef
+
+# GOPRIVATE skips the module proxy, which lags behind freshly pushed tags.
+deps-update: export GOPRIVATE := github.com/go-sphere/*
 deps-update:
-	@set -eu; \
-	for dir in $(GO_MOD_DIRS); do \
-		echo "==> updating $$dir"; \
-		( cd "$$dir"; \
-		  deps="$$(GOWORK=off $(GO) list -m -f '$(DIRECT_DEPS_TEMPLATE)' all)"; \
-		  if [ -n "$$deps" ]; then GOWORK=off $(GO) get -u $$deps; fi; \
-		  GOWORK=off $(GO) mod tidy ); \
-	done
+	$(call each,$(GO) mod tidy && $(GO) list -m -f '{{if not (or .Main .Indirect .Replace)}}{{.Path}}{{end}}' all | xargs -r $(GO) get -u && $(GO) mod tidy)
 
 test:
-	@set -eu; \
-	for dir in $(GO_MOD_DIRS); do \
-		echo "==> testing $$dir"; \
-		( cd "$$dir" && $(GO) test ./... ); \
-	done
+	$(call each,$(GO) test ./...)
+
+lint:
+	$(call each,$(GOLANGCI_LINT) fmt --no-config --enable gofmt --enable goimports --diff && \
+		$(GO) vet ./... && \
+		$(GOLANGCI_LINT) run --no-config)
 ```
 
-Use the same loop shape for `tidy`, `fmt`, `lint`, and tidy-diff verification. A subshell prevents one iteration's `cd` from leaking into the next. Keep a separate `GO_PACKAGE_DIRS` or verification list when not every module has the same role.
+Use `each` for `tidy`, `tidy-check`, `fmt` and `build` as well. Join the commands with `&&`, never `;`, so that every failure stops the run, and keep commas out of the argument: `$(call)` splits on them, so put a value with commas in a variable. The subshell prevents one iteration's `cd` from leaking into the next. Run a target directly, without `each`, when not every module has the same role.
 
-If local tests require cross-module replacements, export an existing repository `go.work` for test commands, while leaving dependency operations on `GOWORK=off`.
+If local tests require cross-module replacements, export an existing repository `go.work` for test commands instead of `GOWORK=off`, while leaving dependency operations on `GOWORK=off`.
 
 ## Root Batch Dispatcher
 
