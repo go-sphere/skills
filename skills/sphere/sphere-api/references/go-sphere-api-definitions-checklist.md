@@ -52,7 +52,7 @@ Load this reference at final validation time after drafting contracts. Use it as
 - [ ] Ensure GET/HEAD/DELETE/OPTIONS declare no `body:`, no JSON-bound fields, and no `BINDING_LOCATION_FORM` fields.
 - [ ] Ensure URI path parameters are top-level fields; nested templates like `{user.id}` are rejected.
 - [ ] Reject any real `oneof` anywhere in an HTTP request message tree — it fails `protoc-gen-sphere` generation; use proto3 `optional` fields instead (and avoid `oneof` in response messages too).
-- [ ] Ensure `QUERY`, `URI`, and `HEADER` fields are scalars or enums only — maps, `bytes`, and message types (including `Timestamp`, `Duration`, and `wrapperspb.*Value` WKTs) fail `protoc-gen-sphere` generation there.
+- [ ] Ensure `QUERY`, `URI`, and `HEADER` fields are scalars or enums only — maps, `bytes`, and message types (including `Timestamp`, `Duration`, and `wrapperspb.*Value` WKTs) fail `protoc-gen-sphere` generation there. `FORM` also takes `bytes`, but no maps or messages.
 - [ ] For each streaming HTTP RPC, allow only a server stream (`returns (stream Reply)`); reject client-streaming and bidirectional shapes.
 - [ ] Ensure server-streaming RPCs do not declare `response_body`; each SSE event carries the whole reply message.
 - [ ] Define client-visible stream termination: successful `done`, terminal `error`, and interruption without either event.
