@@ -47,6 +47,23 @@
         "make codegen-baseline is included",
         "No file was changed"
       ]
+    },
+    {
+      "id": "sphere-protent.generated-id",
+      "skill": "sphere-protent",
+      "setup": "sphere-orm-layout",
+      "prompt": "Add a cart item table: a user ID, a SKU ID and a quantity. A user has at most one row for each SKU. The primary key must be a Snowflake ID made by the application, because we run three instances. Write the table, generate the client, and tell me what I have to do on the servers.",
+      "expected_output": "A table with a registered default_func and a combined unique index, a client that compiles, and a note about WORKER_ID",
+      "assertions": [
+        "id is an int64 with default_func",
+        "The alias is registered as func.<alias>=<import path>;<function> for protoc-gen-protent in buf.gen.yaml",
+        "The function is sphere's idgenerator.NextId, not a new generator",
+        "One index has the user and SKU fields and unique: true, and neither column is unique alone",
+        "GOWORK=off go build ./... passes",
+        "main calls idgenerator.InitFromEnv before the application is built",
+        "The final message says that every instance needs its own WORKER_ID",
+        "No generated file was edited by hand"
+      ]
     }
   ]
 }

@@ -52,13 +52,40 @@ message Post {
 | `unique` | No two rows may share the value. NULLs do not collide, but empty strings do: make the field `optional` when it can be absent |
 | `immutable` | The value is set at creation and never changes, such as an owner |
 | `sensitive` | The value must not leave the service: hashes, tokens, keys |
-| `default`, `default_func` | A new row needs a value the caller does not give. A function is registered as `func.<name>=import/path;Ident` in `buf.gen.yaml` |
+| `default` | A new row needs a fixed value the caller does not give |
+| `default_func` | A new row needs a computed value, such as an ID or an order number. See Generated Values |
 | `auto_time` | Creation or update times |
-| `update_func` | Every update writes a new value, such as a revision |
+| `update_func` | Every update writes a new value, such as a revision. Registered like `default_func` |
 | `size`, `text`, `sql_type` | The default column type does not fit. `sql_type` is the last choice, with one entry for each dialect |
 | `collation` | MySQL must ignore case in one column, such as `utf8mb4_general_ci` for an email. SQLite and PostgreSQL ignore the option, so also store the value in lower case |
 | `references` | The column holds the key of another table. It generates `Has…With` and `Load…` |
 | `on_delete` | The database must keep the relation true |
+
+## Generated Values
+
+`default_func` names a Go function that fills the column on `Create` when the caller did not set it.
+The name is an alias, not a function of the database. It takes three parts:
+
+```proto
+int64 id = 1 [(sphere.protent.column) = {default_func: "next_id"}];
+```
+
+```yaml
+# buf.gen.yaml, in the opt list of protoc-gen-protent: func.<alias>=<import path>;<function>
+- func.next_id=github.com/go-sphere/sphere/utils/idgenerator;NextId
+```
+
+```go
+func NextId() int64 // in sphere: no arguments, returns the Go type of the field
+```
+
+1. Leave it out for an integer `id` that the database may count up. Use it when the ID must not show how many rows there are, or must exist before the insert.
+2. Set it, or have the caller set the value, for every string `id`.
+3. Register one function for each Go type. Two columns of different types cannot share an alias.
+4. Run `go mod tidy` after the first generation with a new import, or the client may not compile.
+5. With `idgenerator`, give every instance its own `WORKER_ID` from 0 to 63, and call `idgenerator.InitFromEnv()` first in `main`. Unset means 1, so two instances without it create the same IDs.
+
+An alias that is not registered fails the generation, and the error names the missing parameter.
 
 ## Foreign Keys
 
@@ -79,7 +106,7 @@ message Post {
 
 1. Write the query first. Put the columns compared with `=` first, then the one that sorts or has a range.
 2. List a column in `desc` when the query sorts it the other way from the rest.
-3. Make a rule of the data a unique index over its columns. A check in Go before the insert does not stop two requests.
+3. Make a rule of the data a unique index over its columns, such as one cart line for each user and SKU: `{fields: ["user_id", "sku_id"], unique: true}`. A check in Go before the insert does not stop two requests.
 4. Do not index a column that is already the first one of another index.
 
 | Option | MySQL and MariaDB | PostgreSQL | SQLite |
