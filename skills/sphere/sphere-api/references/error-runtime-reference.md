@@ -10,7 +10,7 @@ follow the skill.
 
 ## Using the Generated Code
 
-After running `buf generate`, the plugin will create a file named `{proto_name}_errors.pb.go` (e.g., `user_errors.pb.go`). This file contains a Go enum and several helper methods that allow you to use it as a standard Go error.
+After running `buf generate`, the plugin will create a file named `{proto_name}.errors.pb.go` (e.g., `user.errors.pb.go`). This file contains a Go enum and several helper methods that allow you to use it as a standard Go error.
 
 ### Generated Methods
 
@@ -34,45 +34,37 @@ package service
 
 import (
     "context"
+    "database/sql"
+    "errors"
     "fmt"
+
     sharedv1 "myproject/api/shared/v1" // Import the generated package
 )
 
 func (s *UserService) GetUser(ctx context.Context, req *GetUserRequest) (*User, error) {
-    if req.Id <= 0 {
-        return nil, sharedv1.UserError_USER_ERROR_INVALID_ID.Join(
-            fmt.Errorf("user ID must be positive, got: %d", req.Id))
-    }
-    
     user, err := s.userRepo.GetByID(ctx, req.Id)
+    if errors.Is(err, sql.ErrNoRows) {
+        return nil, sharedv1.UserError_USER_ERROR_NOT_FOUND.Join(err)
+    }
     if err != nil {
-        if errors.Is(err, sql.ErrNoRows) {
-            return nil, sharedv1.UserError_USER_ERROR_NOT_FOUND.Join(err)
-        }
         return nil, fmt.Errorf("failed to get user: %w", err)
     }
-    
     return user, nil
 }
 
 func (s *UserService) CreateUser(ctx context.Context, req *CreateUserRequest) (*User, error) {
-    if !isValidEmail(req.Email) {
+    if err := checkEmail(req.Email); err != nil {
         return nil, sharedv1.UserError_USER_ERROR_INVALID_EMAIL.JoinWithMessage(
-            fmt.Sprintf("email '%s' is not valid", req.Email), nil)
+            fmt.Sprintf("email '%s' is not valid", req.Email), err)
     }
-    
-    // Check if user already exists
-    existing, _ := s.userRepo.GetByEmail(ctx, req.Email)
-    if existing != nil {
-        return nil, sharedv1.UserError_USER_ERROR_ALREADY_EXISTS.Join(
-            fmt.Errorf("user with email %s already exists", req.Email))
-    }
-    
+
     user, err := s.userRepo.Create(ctx, req)
+    if errors.Is(err, errDuplicateEmail) { // an error of your repository
+        return nil, sharedv1.UserError_USER_ERROR_ALREADY_EXISTS.Join(err)
+    }
     if err != nil {
         return nil, fmt.Errorf("failed to create user: %w", err)
     }
-    
     return user, nil
 }
 ```
@@ -106,8 +98,7 @@ return nil, UserError_USER_ERROR_INVALID_EMAIL.JoinWithMessage(
     fmt.Sprintf("Invalid email format: %s", email), validationErr)
 
 // Multiple errors can be joined
-return nil, UserError_USER_ERROR_VALIDATION_FAILED.Join(
-    emailErr, passwordErr, ageErr)
+return nil, UserError_USER_ERROR_INVALID_EMAIL.Join(syntaxErr, domainErr)
 ```
 
 The generated error types implement `httpx`'s error interfaces so `httpz` can produce consistent JSON responses across every adapter.

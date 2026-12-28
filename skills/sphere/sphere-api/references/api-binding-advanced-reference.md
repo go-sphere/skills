@@ -71,13 +71,13 @@ message UpdateUserProfileRequest {
 ## Response Body Patterns
 
 ### Default Response
-By default, the entire response message is returned as JSON:
+By default, the entire response message is returned as JSON, in the `data` field of the envelope:
 
 ```protobuf
 rpc GetUser(GetUserRequest) returns (User) {
   option (google.api.http) = { get: "/v1/users/{id}" };
 }
-// Returns: {"id": 1, "name": "John", "email": "john@example.com"}
+// Returns: {"success": true, "data": {"id": 1, "name": "John", "email": "john@example.com"}}
 ```
 
 ### Specific Field as Response Body
@@ -92,8 +92,8 @@ rpc GetUserName(GetUserNameRequest) returns (GetUserNameResponse) {
 }
 
 message GetUserNameResponse {
-  string name = 1;  // Only this field is returned
+  string name = 1;  // Only this field is in data
 }
-// Returns: "John Doe" (just the string, not wrapped in JSON object)
+// Returns: {"success": true, "data": "John Doe"}
 ```
 

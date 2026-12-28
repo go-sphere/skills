@@ -37,7 +37,7 @@ Default location: `src/api/swagger/Api.ts`. Verify before parsing; projects may 
 Typical shape (swagger-typescript-api output):
 
 - header comment `THIS FILE WAS GENERATED VIA SWAGGER-TYPESCRIPT-API`, `// @ts-nocheck`
-- exported enums and entity interfaces (`ApiDashV1*`, `ZdmakerApiEntpb*`, ...)
+- exported enums and entity interfaces (`ApiDashV1*`, `MyprojectApiEntpb*`, ...)
 - response envelopes (`HttpzDataResponse*`, older runs `GinxDataResponse*`) with `{ code?, success?, data?: ... }`
 - `class HttpClient` (axios or fetch, depending on the generator options) and `class Api` with methods under `new Api(httpClient).api`
 - method doc blocks carrying `@tags`, `@name`, `@summary`, `@request`

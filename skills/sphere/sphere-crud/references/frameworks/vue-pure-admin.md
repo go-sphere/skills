@@ -1,6 +1,6 @@
 # Framework Pack: Vue 3 + Element Plus (pure-admin-thin)
 
-Reference implementation: `cardbot-ng/assets/dash/dashboard` (pure-admin-thin v6.x). Patterns below are verified there; a project with the same stack but different structure follows the project. See [Discovery Wins Over Packs](../conventions-discovery.md#discovery-wins-over-packs).
+The patterns below come from a production project on pure-admin-thin v6.x; a project with the same stack but different structure follows the project. See [Discovery Wins Over Packs](../conventions-discovery.md#discovery-wins-over-packs).
 
 ## Table of Contents
 - [Detection Signals](#detection-signals)

@@ -81,7 +81,7 @@ enum PaymentError {
 - `(sphere.errors.default_status)`: An enum-level option that sets the default HTTP status code for all values. If an error value does not have a specific status, this one will be used.
 - `(sphere.errors.options)`: A value-level option to customize a specific error.
   - `status`: The HTTP status code (e.g., `400`, `404`, `500`).
-  - `reason`: A machine-readable reason code for programmatic error handling.
+  - `reason`: The text `Error()` returns, for logs. It is not in the response: clients tell errors apart by `code`.
   - `message`: A user-facing default error message.
 
 ## Error Configuration Options
@@ -93,7 +93,7 @@ enum PaymentError {
 ### Enum Value Options
 
 - `status`: HTTP status code (overrides default_status)
-- `reason`: Optional machine-readable reason code
+- `reason`: Optional text that `Error()` returns, for logs; not sent to clients
 - `message`: Human-readable error message for client display
 
 ## Best Practices
@@ -101,7 +101,7 @@ enum PaymentError {
 1. **Use meaningful error codes**: Choose enum values that clearly indicate the error type
 2. **Set appropriate HTTP status codes**: Use standard HTTP status codes (400, 401, 403, 404, 500, etc.)
 3. **Provide clear messages**: Write user-friendly error messages in the appropriate language
-4. **Use reasons for API consumers**: Include reason strings for programmatic error handling
+4. **Let clients branch on `code`**: The response has the enum value as `code`, so do not renumber values. `reason` stays on the server
 5. **Group related errors**: Keep related errors in the same enum for better organization
 6. **Preserve original errors**: Always use `.Join()` to wrap underlying errors for better debugging
 

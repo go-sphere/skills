@@ -1,6 +1,6 @@
 # Framework Pack: React SPA (react-router + Tailwind + shadcn-style primitives)
 
-Reference implementation: `zdmaker-tools/frontend`. Patterns below are verified there; a project with the same stack but different structure follows the project. See [Discovery Wins Over Packs](../conventions-discovery.md#discovery-wins-over-packs).
+The patterns below come from a production project; a project with the same stack but different structure follows the project. See [Discovery Wins Over Packs](../conventions-discovery.md#discovery-wins-over-packs).
 
 ## Table of Contents
 - [Detection Signals](#detection-signals)
