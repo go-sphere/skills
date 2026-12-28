@@ -127,7 +127,7 @@ rpc UploadAvatar(UploadAvatarRequest) returns (UploadAvatarResponse) {
 
 message UploadAvatarRequest {
   int64 user_id = 1 [(sphere.binding.location) = BINDING_LOCATION_URI];
-  bytes file = 2 [(sphere.binding.location) = BINDING_LOCATION_FORM];
+  upload.v1.File file = 2 [(sphere.binding.location) = BINDING_LOCATION_FORM];
   string caption = 3 [(sphere.binding.location) = BINDING_LOCATION_FORM];
 }
 ```
@@ -142,6 +142,32 @@ option (google.api.http) = {
 
 If a request genuinely needs both a structured JSON payload and a file upload,
 split it into two RPCs rather than mixing the binding locations.
+
+#### Uploaded Files
+
+A file is a singular `FORM` field whose type is a message with a **field
+binder**: a function of the project that reads the field from the request. A
+`bytes` field in `FORM` only receives the text of a form value, never a file.
+
+`sphere-layout` has `upload.v1.File` (`filename`, `content_type`, `content`) in
+`proto/upload/v1/file.proto` and `Bind` in `internal/pkg/formfile`, connected in
+the `protoc-gen-sphere` options of `buf.gen.yaml`:
+
+```yaml
+- field_binder=upload.v1.File=github.com/acme/app/internal/pkg/formfile;Bind=file
+```
+
+If `buf.gen.yaml` lacks this option, copy the message and the package from
+`sphere-layout` and add it with the module path of the project. Rules:
+
+- Both `protoc-gen-sphere` and `protoc-gen-sphere-binding` must be
+  `v0.1.0-rc.2` or later.
+- The function is `func(ctx httpx.Context, name string) (*T, error)`, where `T`
+  is the Go type of the message. The last part of the option is the Swagger type.
+- Keep the message in a proto package without services, or the imports form a cycle.
+- `repeated` messages and maps fail generation, with or without a binder.
+- The file is held in memory, within `max_body_bytes` (4 MiB by default). For large
+  files, use `StorageService.UploadToken`: the client uploads to the storage directly.
 
 ### Field Binding Locations
 
@@ -169,6 +195,6 @@ Available binding locations:
 - `BINDING_LOCATION_URI`: Path parameters
 - `BINDING_LOCATION_QUERY`: Query string parameters
 - `BINDING_LOCATION_JSON`: JSON request body (default for non-GET methods)
-- `BINDING_LOCATION_HEADER`: HTTP headers
-- `BINDING_LOCATION_FORM`: Form data
+- `BINDING_LOCATION_HEADER`: HTTP headers. The name has hyphens: `auth_token` binds `auth-token` (since `v0.1.0-rc.2` of the generators; before, `auth_token`)
+- `BINDING_LOCATION_FORM`: Form data. A message field needs a field binder, see [Uploaded Files](#uploaded-files)
 
