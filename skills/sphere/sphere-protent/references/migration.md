@@ -1,35 +1,51 @@
 # Migration
 
-`client.Migrate(ctx)` compares the tables with the database and changes it. It adds and changes
-columns and indexes. It drops no column and no table unless an option asks for it.
+`client.Migrate(ctx, opts...)` compares the tables with the database and changes it. It adds and
+changes columns and indexes. It drops no column and no index unless an option asks for it, and
+never drops tables. Options come from `protent` (`protent.MigrateOption`):
 
-## Read the Statements First
+- `protent.DropColumns()` — drop columns whose fields were removed
+- `protent.DropIndexes()` — drop indexes removed from table options
+- `protent.WithoutForeignKeys()` — skip foreign-key constraint generation
+- `protent.SchemaName(name)` — target a specific schema name
 
-`WriteMigration` writes the statements and runs none. Point it at a copy of the real schema, not at
-an empty database:
+## Plan and Read Statements First
+
+`PlanMigration` inspects schema drift and operational risk without changing the database, and
+`WriteMigration` prints the statements (including multi-pass backfills) without running them. Point
+them at a copy of the real schema, not at an empty database:
 
 ```go
+plan, err := client.PlanMigration(ctx)
+if err != nil {
+	return err
+}
+if plan.HasDrift {
+	log.Printf("max risk: %s, warnings: %v", plan.MaxRisk, plan.Warnings)
+}
 if err := client.WriteMigration(ctx, os.Stdout); err != nil {
 	return err
 }
 ```
 
-Check the output for the cases in this table.
+`ChangeRisk` levels on `MigrationPlan.MaxRisk` and `Changes[i].Risk` are `RiskSafe`,
+`RiskDataCheck`, `RiskTableRebuild`, and `RiskDestructive`. Check the plan and SQL for these cases:
 
 | Change | What happens | What to do |
 |--------|--------------|------------|
 | New `optional` column | NULL in the old rows | Nothing |
-| New plain column | Zero, or `default`, in the old rows | Decide whether zero is right for them |
-| New `required` column | The old rows get zero. `required` is checked on writes only | Fill them after the migration |
+| New plain scalar column | Zero, or `default`, in the old rows | Decide whether zero is right for them |
+| New scalar `required` column | `NOT NULL DEFAULT <zero>` (or `default`); old rows get the default | Decide whether zero is right, or backfill before relying on it |
+| New `required` on `optional`, `Timestamp`, or message | `NOT NULL` without a DB default unless `default` is set; `Migrate` fails if the table has rows | Add it nullable first, backfill existing rows, then add `required` |
 | Renamed field | A new empty column next to the old one | Set `name` to the old name, or copy the values |
-| New unique index | Fails if two rows have the same value | Find and merge them first |
-| New check | Fails if a row does not meet it | Correct those rows first |
-| New `on_delete` | Fails if a row points to nothing, also where 0 stood for none | Delete those rows or set the column to NULL first |
+| New unique index | Fails if two rows have the same value (`RiskDataCheck`) | Find and merge them first |
+| New check | Fails if a row does not meet it (`RiskDataCheck`) | Correct those rows first |
+| New `on_delete` | Fails if a row points to nothing (`RiskDataCheck`), also where 0 stood for none | Delete those rows or set the column to NULL first |
 | A smaller `size` | MySQL refuses values that do not fit | Shorten them first |
 | `optional` removed | NULL becomes zero | Confirm that nothing tells the two apart |
-| An enum gets `enum_string` | After v0.1.0-rc.1, fails if the column has numbers. Before, it succeeded and no row could be read | Convert the column and its values first: the README of `protent` has the statements |
-| Any changed column on SQLite | The table is written again. Up to v0.1.0-rc.1, that dropped the columns of removed fields, and the triggers of the table | Back up the file first |
-| Removed field or message | The column or table stays | Drop it by hand in a later release. On MySQL with v0.1.0-rc.1, drop a `repeated`, `map`, `text` or `bytes` column at once: it has no default, and every insert fails |
+| An enum gets `enum_string` | Fails if the column still has numbers | Convert the column and its values first: the README of `protent` has the statements |
+| Any changed column on SQLite | The table is rebuilt (`RiskTableRebuild`), dropping triggers and removed columns | Back up the file first and ensure `PRAGMA foreign_keys=1` |
+| Removed field or message | The column or table stays unless `protent.DropColumns()` is passed (`RiskDestructive`) | Drop it in a later release after the old code stops writing it |
 
 ## Order of a Release
 
@@ -41,12 +57,24 @@ Check the output for the cases in this table.
 A column that the old version still writes must stay until that version is gone. Split such a change
 into two releases: add and fill the new column, then stop using the old one.
 
+## Versioned SQL and Atlas Workflows
+
+For offline DDL export or versioned migration directories (`golang-migrate`, `goose`, Atlas), use
+`github.com/go-sphere/protent/atlas` so Atlas dependencies stay out of application packages:
+
+- `atlas.StateReader(dialectName, migrate.Tables, opts...)` — offline `migrate.StateReader` without a DB connection
+- `atlas.WriteSQL(ctx, dialectName, os.Stdout, migrate.Tables, opts...)` — prints full desired DDL offline for Atlas `external_schema`
+- `atlas.WriteVersionedDiff(ctx, drv, dir, name, migrate.Tables, opts...)` — writes a named diff file into a `migrate.Dir`
+
+`PlanMigration` and `WriteMigration` remain authoritative when a migration requires multi-step
+`NOT NULL` data backfills.
+
 ## Where It Runs
 
 | Project | Place |
 |---------|-------|
 | orm layout | `internal/biz/task/dbinit.go` runs it at the start. Fine for one instance |
-| Several instances | After v0.1.0-rc.1, the start works as well: one waits for the other. A command of its own before the rollout is still better for a long migration |
+| Several instances | Start works as well (one waits for the other), though a separate migrate step is better for long migrations |
 
 `Migrate` cannot run in a transaction. On SQLite the connection needs
 `_pragma=foreign_keys(1)`. On MySQL and MariaDB every statement commits at once, so a migration
@@ -56,6 +84,13 @@ imported with their IDs do not move the sequence of the column. Set it afterward
 
 ## A Database Made by Ent
 
-`Migrate` takes it over and keeps the rows. NULL becomes zero where the field is not `optional`.
-Foreign keys of ent are dropped unless the column has `on_delete`. Set `name` on the table and columns
-where the names differ, and compare the statements before the first run.
+`ent2protent` (`github.com/go-sphere/protent/cmd/ent2protent`) converts Ent schemas into `.proto`
+tables, deduplicating enums that share the same value set and printing a `buf.gen.yaml` snippet to
+`stderr`. Before migrating production, run a read-only compatibility check against a **copy** of the
+Ent database using `-check-dsn` (plus `-check-dialect` when `-dialect` has multiple dialects, and
+`-proto-root` for external proto imports).
+
+`Migrate` takes the database over and keeps the rows. NULL becomes zero where the field is not
+`optional`. Ent foreign keys are dropped unless the column has `on_delete` (or pass
+`protent.WithoutForeignKeys()`). Set `name` where table or column names differ, and inspect the
+`PlanMigration` / `WriteMigration` output before the first run.

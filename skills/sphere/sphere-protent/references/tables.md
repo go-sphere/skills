@@ -41,14 +41,14 @@ message Post {
 | A status | An enum | Stored as its number; as a string when every value but zero has `(sphere.protent.enum_string)` |
 | A short text | `string` | At most 255 characters. Set `size` for another limit |
 | A long text | `string` with `text: true` | |
-| A list, map, or structure read as a whole | `repeated`, `map`, or a message | Stored as JSON. Use a table instead when rows are searched, counted, or changed one by one |
+| A list, map, or structure read as a whole | `repeated`, `map`, or a message | Stored as JSON; query with `protent.JSON*`. Use a table instead when rows need indexes, foreign keys, or individual updates |
 | A field for a response only | `ignore: true` | Not a column. A `oneof` member needs it |
 
 ## Column Options
 
 | Option | Choose it when |
 |--------|----------------|
-| `required` | Zero or empty is always a mistake. In an `optional` field only an unset value is rejected |
+| `required` | Zero or empty is always a mistake. In `optional`, `Timestamp`, or message fields only an unset value is rejected (no DB default unless `default` is set) |
 | `unique` | No two rows may share the value. NULLs do not collide, but empty strings do: make the field `optional` when it can be absent |
 | `immutable` | The value is set at creation and never changes, such as an owner |
 | `sensitive` | The value must not leave the service: hashes, tokens, keys |
