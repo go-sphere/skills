@@ -10,6 +10,7 @@ layouts ship. Reuse these packages; do not add another JWT library or write auth
 | Reject callers without a role (403) | `auth.NewPermissionMiddleware` with `sphere/server/auth/acl` |
 | Read the caller in a service | `authorizer.ContextUtils` in `sphere/server/auth/authorizer` |
 | Hash and check passwords | `secure.CryptPassword`, `secure.IsPasswordMatch` in `sphere/utils/secure` |
+| Sign in with GitHub or OpenID Connect | `sphere/server/auth/oauth`, from sphere v0.1.0; steps: https://go-sphere.github.io/docs/guides/oauth-sign-in/ |
 | Limit login attempts | `sphere/server/middleware/ratelimiter` with `selector` and `httpz.MatchOperation` |
 
 ## What Each Layout Has
