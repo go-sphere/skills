@@ -31,7 +31,7 @@ disagree:
 
 ## Steps
 
-1. **Resolve.** Read the contract and the lock. Resolve the requested target revision; with none specified, resolve the current commit of the recorded `ref`.
+1. **Resolve.** Read the contract and the lock. Resolve the requested target revision; with none specified, resolve the current commit of the recorded `ref`. For an official layout, read <https://go-sphere.github.io/docs/guides/template-changes/>: it says what a project has to do by hand.
 2. **Materialize.** Check out the base and target upstream commits into separate temporary directories. Never run their code just to compute a diff.
 3. **Normalize the module path.** Rewrite both snapshots from `upstream_module` to the project's current Go module path *before* comparing. Skipping this makes every import line look changed and buries the real diff.
 4. **Merge by ownership class**, using the table below. Exclude generated files before you compare — diffing them is wasted work at best and a source of bogus conflicts at worst.

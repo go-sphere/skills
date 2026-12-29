@@ -37,8 +37,16 @@ When generated `api/**` is gitignored and tracked via a digest file (`codegen.sh
 ## CI
 
 ```yaml
+# The installed tools change only with their versions and with Go. `id: go` is on setup-go.
+- name: Cache tools
+  id: tools
+  uses: actions/cache@v6
+  with:
+    path: ~/go/bin
+    key: tools-${{ runner.os }}-${{ runner.arch }}-go${{ steps.go.outputs.go-version }}-${{ hashFiles('codegen.versions', 'scripts/make/dev.mk') }}
 # Not `make init`: it records codegen.sha256 again and hides the drift.
 - name: Install tools
+  if: steps.tools.outputs.cache-hit != 'true'
   run: make install
 - name: Generate
   run: make gen/all

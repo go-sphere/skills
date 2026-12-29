@@ -9,7 +9,8 @@ Use this when the change is to a **layout repository itself**, not to a generate
 - [ ] All derived outputs were regenerated after schema, proto, or Silk/DI changes.
 - [ ] `make check` and `make build` pass from a clean checkout.
 - [ ] Provider-specific dependencies exist only in provider-specific layouts.
-- [ ] Breaking template changes are documented.
+- [ ] Changes that a project notices when it merges are in `content/docs/guides/template-changes.md` of
+      `go-sphere.github.io`, not in the README, which every new project gets.
 - [ ] No database deletion migration is applied automatically to downstream apps.
 
 A layout repository is a clean-checkout generator, not an ordinary library. Verify from a fresh
