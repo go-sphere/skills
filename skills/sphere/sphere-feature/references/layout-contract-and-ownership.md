@@ -85,6 +85,7 @@ new entity there is expected and required; restructuring that tool is not.
 | Transport construction and route registration | `internal/server/<transport>` |
 | Persistence model | `internal/pkg/database/schema` (Ent layouts only) |
 | Project-local adapter or infrastructure | `internal/pkg` |
+| Make target, or a changed make variable | The root `Makefile`, variables above its include lines; not `scripts/make/*.mk`, which is layout-owned |
 
 Do not put product-specific logic into layout-owned helpers. A helper that is
 genuinely reusable across unrelated projects and imports nothing from the

@@ -25,10 +25,11 @@ Repositories may retain `build`, `verify`, generation, compatibility, release, b
 | Read | When |
 |------|------|
 | [references/makefile-patterns.md](references/makefile-patterns.md) | Before writing or reviewing any target — canonical snippets and CI alignment |
+| [references/layout-makefiles.md](references/layout-makefiles.md) | The repository is a layout, or a project made from one: the split into `scripts/make/*.mk`, overrides, CI steps |
 
 ## Steps
 
-1. Read repository instructions, its Makefile, all `go.mod` and `go.work` files, CI workflows, generation scripts, and working-tree status.
+1. Read repository instructions, its Makefile and the files it includes, all `go.mod` and `go.work` files, CI workflows, generation scripts, and working-tree status.
 2. Determine whether it is a single module, explicit multi-module repository, generator/protocol repository, executable, or layout/template.
 3. Record what CI and developers already treat as the complete test, build, and generation paths.
 4. Preserve unrelated changes and repository-specific targets.
@@ -53,7 +54,16 @@ Keep fixture generation, golden updates, Buf validation, breaking checks, and ge
 
 ### Executables and layout repositories
 
-Retain `build` and the established generation dependency graph. Layout repositories are clean-checkout generators, not ordinary libraries: CI generally needs `make init`, then `make build`, then `make test`. Do not replace their generation, asset, Docker, deployment, or help targets with a minimal library Makefile.
+Retain `build` and the established generation dependency graph. Layout repositories are clean-checkout generators, not ordinary libraries: CI must install the tools and generate the code before it builds and tests. Do not replace their generation, asset, Docker, deployment, or help targets with a minimal library Makefile.
+
+A layout splits its make files:
+
+| File | Holds | Edit it |
+|------|-------|---------|
+| `Makefile` | The includes, and the targets that depend on what the project has: `clean`, `gen/proto`, `gen/docs`, `gen/all` | In the project |
+| `scripts/make/*.mk` | Targets and variables that all layouts share | Not in a project: a layout update replaces them. In the go-sphere organization, at their source in `workspace/layouts/`, followed by `make layout-sync` |
+
+In a project, add a target to the `Makefile`, and set a variable above the include lines to replace a default. Do not define a target again that a `.mk` file has: make then warns about `overriding commands` and ignores the first recipe. A project with one large `Makefile` was made before the split; keep it that way unless the task is a layout update, which is `sphere-sync`.
 
 ## Rules
 
@@ -81,7 +91,7 @@ CI should call the repository's Make targets instead of duplicating their comman
 
 - ordinary libraries: `make test`;
 - binaries and generators that deliver buildable commands: `make build` and `make test`;
-- layout repositories: `make init`, `make build`, and `make test` in separate steps.
+- layout repositories: `make install`, `make gen/all`, `make codegen-check`, `make lint`, `make build`, and `make test` in separate steps. Not `make init`: it records `codegen.sha256` again, which hides the drift that `codegen-check` looks for.
 
 For multi-module repositories, configure setup-go from a module declaring the highest required Go version and cache `**/go.sum`. If a pinned CI tool requires newer Go than the project under test, enable `GOTOOLCHAIN=auto` only for the tool-install step rather than silently raising the whole test job's minimum version.
 
@@ -92,7 +102,7 @@ Keep distinct compatibility workflows when they protect a separate contract. An 
 Run checks proportional to the change:
 
 1. Run each changed common target, starting with the narrowest relevant repository or module.
-2. Confirm `lint` and dependency verification do not leave unintended tracked changes.
+2. Confirm `lint` and dependency verification do not leave unintended tracked changes. After moving targets between files, compare `make -n TARGET` before and after for every target.
 3. For multi-module repositories, verify every listed module was exercised.
 4. For layout/generator CI, test from a clean Git snapshot so ignored generated files cannot mask a missing initialization step.
 5. Validate changed workflows with `actionlint` when available.

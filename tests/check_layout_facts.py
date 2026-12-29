@@ -17,6 +17,8 @@ MAKE = re.compile(r"^make ([a-z][a-z0-9-]*(?:/[a-z0-9-]+)?)(?![\w/*-])")
 PATH = re.compile(r"^(?:\.sphere|\.github|api|cmd|docs|internal|proto|scripts|swagger)/[\w./*{},-]*$")
 # Named in the skills as something only some projects have.
 OPTIONAL = {"internal/biz", "cmd/migrate", ".sphere/layout.lock.json"}
+# Targets of the Makefile in the parent directory of the go-sphere repositories.
+ORGANIZATION = {"layout-sync", "layout-drift"}
 
 
 def expand(pattern):
@@ -33,9 +35,10 @@ def main():
     if not layouts:
         print(f"[SKIP] no layout checkout in {base}; Make targets and paths were not checked")
         return 0
-    targets, generated = set(), set()
+    targets, generated = set(ORGANIZATION), set()
     for layout in layouts:
-        targets |= set(re.findall(r"^([a-z][a-z0-9/_-]*):", (layout / "Makefile").read_text(encoding="utf-8"), re.M))
+        for makefile in [layout / "Makefile", *layout.glob("scripts/make/*.mk")]:
+            targets |= set(re.findall(r"^([a-z][a-z0-9/_-]*):", makefile.read_text(encoding="utf-8"), re.M))
         ownership = json.loads((layout / ".sphere/layout.json").read_text(encoding="utf-8"))["ownership"]
         generated |= {expand(p)[0] for p in ownership["generated"]}
 

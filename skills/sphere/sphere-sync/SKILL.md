@@ -52,6 +52,21 @@ Patterns in `.sphere/layout.json` are evaluated in this order, first match wins:
 | `mixed` | Always perform a semantic three-way merge of base, local, and target. |
 | `project_owned` | Never replace merely because upstream changed. |
 
+### When the target splits the Makefile
+
+Newer layouts keep the shared targets in `scripts/make/*.mk`, which is `layout_owned`, and include
+them from the `Makefile`, which is `mixed`. A project from before that has everything in its
+`Makefile`. To merge:
+
+1. Take the `Makefile` and `scripts/make/*.mk` of the target.
+2. Compare the project's old `Makefile` with the one of the base revision. Only that difference is project code.
+3. Put targets that the project added into the new `Makefile`, and variables that it changed above the include lines.
+4. When the project changed the recipe of a target that is now in a `.mk` file, ask whether to keep it. If so, edit that file and report that each later sync has to merge it.
+5. Run `make help`. A warning about `overriding commands` means that a target is defined twice.
+
+The scripts in `devops/deploy` moved in the same way: the former `deploy.sh` is `systemd/deploy.sh`.
+Carry changes of the project over, and look for calls of the old path in its CI.
+
 ## Reference Map
 
 | Read | When |

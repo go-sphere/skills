@@ -131,18 +131,7 @@ test: testdata
 gen/deps:
 	$(BUF_CLI) dep update
 	$(BUF_CLI) dep prune
-
-# Layout clean-checkout bootstrap.
-init:
-	$(GO) mod download
-	$(MAKE) install
-	$(MAKE) gen/all
-	$(GO) mod tidy
-	$(MAKE) gen/conf
-	$(MAKE) codegen-baseline
 ```
-
-When generated `api/**` is gitignored and tracked via a digest file (`codegen.sha256`), pair `codegen-baseline` in `init` with `codegen-check` (compare generated `api/**` against the baseline) and `codegen-verify` (regenerate `api/**` with pinned plugins to verify idempotency and baseline).
 
 Do not copy a specialized target into other repositories solely for symmetry.
 
@@ -159,16 +148,7 @@ The Makefile remains the command contract; workflow YAML only supplies the envir
   run: make test
 ```
 
-For a binary, add an explicit `make build` step. For layouts, use:
-
-```yaml
-- name: Generate
-  run: make init
-- name: Build
-  run: make build
-- name: Test
-  run: make test
-```
+For a binary, add an explicit `make build` step. The steps for layouts are in [layout-makefiles.md](layout-makefiles.md).
 
 For a multi-module repository, point `go-version-file` at a module with the highest Go requirement. When only installing a newer CI tool needs toolchain switching:
 

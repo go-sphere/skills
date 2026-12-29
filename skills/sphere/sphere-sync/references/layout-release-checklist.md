@@ -2,6 +2,8 @@
 
 Use this when the change is to a **layout repository itself**, not to a generated project.
 
+- [ ] Shared files (`scripts/**`, CI, `codegen.versions`, deploy scripts) were edited in `workspace/layouts/` of the
+      organization and copied with `make layout-sync`, not edited in one layout; `make layout-drift` passes.
 - [ ] README capabilities and `make help` output are accurate.
 - [ ] `.sphere/layout.json` ownership patterns do not overlap.
 - [ ] All derived outputs were regenerated after schema, proto, or Silk/DI changes.
